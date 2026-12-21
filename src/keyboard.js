@@ -5,7 +5,6 @@ let redoLog = [],
   panning = null,
   spaceDown = false;
 const fitWithZoom = fit,
-  historyStep = remember,
   normalReset = resetPage;
 function offsetView() {
   let w = (view90 ? 700 : 960) * s,
@@ -103,11 +102,29 @@ window.addEventListener("blur", () => {
   spaceDown = false;
   panning = null;
 });
-remember = function () {
+let pendingStep = null;
+function snapshot() {
+  return {
+    data: JSON.stringify(items),
+    sel,
+    slot,
+    photos: !!target,
+    frames: !!frameTarget,
+  };
+}
+function finishStep() {
+  const before = pendingStep;
+  pendingStep = null;
+  if (!before || before.data === JSON.stringify(items)) return false;
+  stack.push(before);
+  if (stack.length > 80) stack.shift();
   redoLog = [];
-  historyStep();
-};
+  return true;
+}
 resetPage = function () {
+  pendingStep = null;
+  frameTarget = null;
+  slot = 0;
   redoLog = [];
   panX = panY = 0;
   normalReset();
@@ -117,10 +134,20 @@ function backStep(back) {
   let from = back ? stack : redoLog,
     to = back ? redoLog : stack;
   if (!from.length || turning) return;
-  to.push(JSON.stringify(items));
-  items = JSON.parse(from.pop());
-  sel = -1;
+  if (drag || scaling || spin || pendingStep || !ready) return;
+  to.push(snapshot());
+  const step = from.pop();
+  items = JSON.parse(step.data);
+  target = frameTarget = null;
+  sel = items[step.sel] ? step.sel : -1;
+  slot = step.slot;
   render();
+  const current = isFrame(items[sel]) ? items[sel] : null;
+  if (step.photos && current) panel(1, 0, current);
+  else if (step.frames && current) frames(current, frameGroup);
+  else if (mode === 1) panel(1);
+  else if (mode === 7) frames();
+  markSlot();
   save();
 }
 undo = function () {
@@ -204,7 +231,7 @@ edit = function (i) {
   let f = B.children[i]?.firstChild;
   if (!f || f.isContentEditable) return;
   let original = a.v,
-    before = JSON.stringify(items),
+    before = snapshot(),
     aborted = false;
   f.contentEditable = "plaintext-only";
   if (!f.isContentEditable) f.contentEditable = "true";
@@ -255,7 +282,7 @@ edit = function (i) {
       f.textContent = original;
     } else if (a.v !== original) {
       stack.push(before);
-      if (stack.length > 30) stack.shift();
+      if (stack.length > 80) stack.shift();
       redoLog = [];
     }
     if (items[i] === a) {
@@ -285,7 +312,7 @@ onkeydown = (e) => {
   }
   if (mod && ["z", "y", "s", "+", "=", "-", "0"].includes(k)) {
     e.preventDefault();
-    if (k == "s") save();
+    if (k == "s") save(true);
     else if (k == "y" || k == "z") backStep(k == "z" && !e.shiftKey);
     else scaleAt(k == "0" ? 1 : z * (k == "-" ? 0.85 : 1.18));
     return;

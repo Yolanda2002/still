@@ -23,6 +23,7 @@ function turnDesk() {
   desk.classList.toggle("rotated", view90);
   viewTurn.textContent = view90 ? "↶ 转回原位" : "↻ 转本 90°";
   fit();
+  if (sel >= 0) select(sel);
 }
 const save360Open = openVolume;
 openVolume = function (m) {
@@ -31,11 +32,12 @@ openVolume = function (m) {
 };
 const move360 = onpointermove;
 onpointermove = (e) => {
-  if (view90 && (drag || scaling || spin)) {
-    let q = scaling || drag || spin,
+  if (view90 && (drag || scaling)) {
+    let q = scaling || drag,
       x = q.px ?? q.x,
       y = q.py ?? q.y;
     return move360({
+      shiftKey: e.shiftKey,
       clientX: x + (e.clientY - y),
       clientY: y - (e.clientX - x),
     });

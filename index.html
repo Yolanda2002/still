@@ -8,8 +8,8 @@
   http-equiv="Content-Security-Policy"
   content="connect-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
 /><title>Still · 日光手帐</title>
-<link rel="stylesheet" href="app.css" />
-<script defer src="src/storage.js"></script>
+<link rel="stylesheet" href="app.css?v=506775493d" />
+<script defer src="src/storage.js?v=8bb20a8c59"></script>
 
 <header>
   <strong>◧　Still.</strong>
@@ -22,9 +22,9 @@
     </button>
   </div>
   <span
-    ><small id="statusText"></small
+    ><small id="statusText" role="status" aria-live="polite"></small
     ><button title="撤销" onclick="undo()">↶</button
-    ><button title="保存" onclick="save()">保存</button></span
+    ><button title="保存" onclick="save(true)">保存</button></span
   >
 </header>
 <main>
@@ -53,13 +53,13 @@
   </section>
 </main>
 <input hidden id="file" type="file" accept="image/*" multiple />
-<script defer src="src/canvas.js"></script>
+<script defer src="src/canvas.js?v=89effc3804"></script>
 
-<script defer src="src/pages.js"></script>
+<script defer src="src/pages.js?v=6f27ae1947"></script>
 
-<script defer src="src/materials.js"></script>
+<script defer src="src/materials.js?v=a553a656bf"></script>
 
-<script defer src="src/type.js"></script>
+<script defer src="src/type.js?v=b033752fe6"></script>
 
 <div id="shelf">
   <div class="topline">
@@ -87,11 +87,11 @@
     ><button class="darkbtn">确定</button>
   </form>
 </dialog>
-<script defer src="src/shelf.js"></script>
+<script defer src="src/shelf.js?v=d3596af44e"></script>
 
-<script defer src="src/transform.js"></script>
+<script defer src="src/transform.js?v=e069059fe7"></script>
 
-<script defer src="src/covers.js"></script>
+<script defer src="src/covers.js?v=e473a67b39"></script>
 
 <input type="file" id="coverUpload" accept="image/*" hidden />
 <dialog id="folio">
@@ -100,7 +100,7 @@
   <h3>在当前页后插入</h3>
   <div id="addPlans"></div>
 </dialog>
-<script defer src="src/decorations.js"></script>
+<script defer src="src/decorations.js?v=3cbd1dc8c1"></script>
 
 <dialog id="gallery">
   <div class="sticky">
@@ -116,13 +116,13 @@
   </div>
   <div id="galleryList"></div>
 </dialog>
-<script defer src="src/paper.js"></script>
+<script defer src="src/paper.js?v=e3bd423d9d"></script>
 
-<script defer src="src/cover-history.js"></script>
+<script defer src="src/cover-history.js?v=28919bb46e"></script>
 
-<script defer src="src/cover-options.js"></script>
+<script defer src="src/cover-options.js?v=1c2eedd645"></script>
 
-<script defer src="src/cover-title.js"></script>
+<script defer src="src/cover-title.js?v=eac3dfb511"></script>
 
 <dialog id="proof">
   <div class="proofHead">
@@ -135,11 +135,11 @@
   </div>
   <div id="proofSpace"></div>
 </dialog>
-<script defer src="src/texture.js"></script>
+<script defer src="src/texture.js?v=a0b92fc116"></script>
 
-<script defer src="src/orientation.js"></script>
+<script defer src="src/orientation.js?v=00f56ddf9c"></script>
 
-<script defer src="src/coordinates.js"></script>
+<script defer src="src/coordinates.js?v=1b8b9a20a7"></script>
 
 <dialog id="guideBook" aria-label="手帐入门">
   <div class="gTop">
@@ -177,13 +177,13 @@
     ><button class="primary" onclick="startWriting(true)">去选排版 →</button>
   </div>
 </dialog>
-<script defer src="src/guides.js"></script>
+<script defer src="src/guides.js?v=58570c67f3"></script>
 
-<script defer src="src/empty-page.js"></script>
+<script defer src="src/empty-page.js?v=35b7f4141d"></script>
 
-<script defer src="src/layout-entry.js"></script>
+<script defer src="src/layout-entry.js?v=e255034e3b"></script>
 
-<script defer src="src/keyboard.js"></script>
+<script defer src="src/keyboard.js?v=de6a13f06d"></script>
 
 <dialog id="lesson" aria-label="手帐教程">
   <div class="lessonTop">
@@ -203,13 +203,13 @@
     ><button id="lessonGo"></button>
   </div>
 </dialog>
-<script defer src="src/lessons.js"></script>
+<script defer src="src/lessons.js?v=582c6e6576"></script>
 
-<script defer src="src/controls.js"></script>
+<script defer src="src/controls.js?v=05bc14548e"></script>
 
-<script defer src="src/photo-fit.js"></script>
+<script defer src="src/photo-fit.js?v=e5bb38fddc"></script>
 
-<script defer src="src/library.js"></script>
+<script defer src="src/library.js?v=792fcd7b66"></script>
 
 <dialog id="writeDialog">
   <form id="textForm">
@@ -221,8 +221,8 @@
     </div>
   </form>
 </dialog>
-<script defer src="src/mobile.js"></script>
+<script defer src="src/mobile.js?v=b8be422557"></script>
 
-<script defer src="src/mobile-guide.js"></script>
+<script defer src="src/mobile-guide.js?v=ef9e922e62"></script>
 
-<script defer src="src/mobile-text.js"></script>
+<script defer src="src/mobile-text.js?v=b1934fe044"></script>

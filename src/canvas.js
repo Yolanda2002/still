@@ -170,13 +170,6 @@ function select(i) {
         '<select onchange="font(this.value)"><option disabled selected>字体</option><option value=STKaiti>楷体</option><option value=SimSun>宋体</option><option value=system-ui>黑体</option></select>'
       : "") +
     (a.k == "photo" ? btn("换图", "upload(true)") : "") +
-    btn("缩小", "resize(.9)") +
-    btn("放大", "resize(1.1)") +
-    btn("↺", "change(a=>a.r-=15)") +
-    btn("↻", "change(a=>a.r+=15)") +
-    " 透明度 <input type=range min=10 max=100 value=" +
-    a.o * 100 +
-    ' oninput="fade(this.value)" onchange="save()">' +
     btn("置顶", "lift()") +
     btn("删除", "removeItem()");
 }
@@ -206,22 +199,17 @@ function removeItem() {
   });
 }
 function remember() {
-  stack.push(JSON.stringify(items));
-  if (stack.length > 30) stack.shift();
+  pendingStep ??= snapshot();
 }
 function change(fn) {
   remember();
   fn(items[sel]);
+  finishStep();
   render();
   save();
 }
 function undo() {
-  if (stack.length) {
-    items = JSON.parse(stack.pop());
-    sel = -1;
-    render();
-    save();
-  }
+  backStep(true);
 }
 desk.onpointerdown = (t) => {
   if ([desk, B].includes(t.target)) select(-1);
@@ -244,7 +232,10 @@ window.onpointermove = (t) => {
   pos(e, a);
 };
 window.onpointerup = window.onpointercancel = () => {
-  if (drag?.go) save();
+  if (drag?.go) {
+    finishStep();
+    save();
+  }
   drag = null;
   B.classList.remove("grid");
 };

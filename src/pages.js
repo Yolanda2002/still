@@ -30,14 +30,46 @@ function controls() {
   foot.children[4].disabled = !page;
   foot.children[5].disabled = page >= pages.length - 1;
 }
-save = function () {
+let saveTimer;
+function reportSave(ok) {
+  clearTimeout(saveTimer);
+  statusText.textContent = ok
+    ? "✓ 已保存到本机 · " + new Date().toTimeString().slice(0, 8)
+    : "保存失败，请检查本机空间";
+  statusText.classList.toggle("failed", !ok);
+  statusText.classList.add("visible");
+  if (ok) {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      statusText.animate(
+        [
+          { opacity: 0, transform: "translateY(-4px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        180,
+      );
+    saveTimer = setTimeout(() => statusText.classList.remove("visible"), 2300);
+  }
+}
+save = function (manual = false) {
   if (!ready) return;
   pages[page] = items;
-  let tx = journalStore.saveBook(key, { pages, page });
-  tx.oncomplete = () => (statusText.textContent = "✓ 已保存到本机");
-  tx.onabort = () => (statusText.textContent = "保存失败");
+  const book = key;
+  try {
+    let tx = journalStore.saveBook(key, { pages, page });
+    tx.oncomplete = () => {
+      if (
+        ready &&
+        key === book &&
+        (manual || statusText.classList.contains("failed"))
+      )
+        reportSave(true);
+    };
+    tx.onabort = () => reportSave(false);
+  } catch (err) {
+    reportSave(false);
+    console.error(err);
+  }
 };
-
 function resetPage() {
   stack = [];
   sel = -1;
@@ -99,8 +131,8 @@ function rotateTo(n) {
   let a = items[sel];
   a.r = Number(n);
   pos(B.children[sel], a);
-  $("angle").value = Math.round(a.r);
-  $("deg").textContent = Math.round(a.r) + "°";
+  const knob = B.children[sel].querySelector(".knob");
+  if (knob) knob.dataset.angle = Math.round(a.r) + "°";
 }
 select = function (i) {
   oldSelect(i);
@@ -109,14 +141,6 @@ select = function (i) {
   bar.innerHTML = bar.innerHTML
     .replaceAll("&gt;", ">")
     .replace("upload(true)", "choose()")
-    .replace(
-      btn("↺", "change(a=>a.r-=15)") + btn("↻", "change(a=>a.r+=15)"),
-      '<input title="旋转" id=angle type=range min=-180 max=180 value="' +
-        a.r +
-        '" onpointerdown="remember()" oninput="rotateTo(this.value)" onchange="save()"><span id=deg>' +
-        Math.round(a.r) +
-        "°</span>",
-    )
     .replace(
       btn("置顶", "lift()"),
       btn("下移", "layer(-1)") +
@@ -132,34 +156,46 @@ B.addEventListener(
   "pointerdown",
   (e) => {
     let el = B.children[sel];
-    if (!el || e.target != el || sel < 0) return;
-    let b = el.getBoundingClientRect(),
+    if (!el || !e.target.closest(".knob") || !el.contains(e.target)) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const b = el.getBoundingClientRect(),
       x = b.x + b.width / 2,
       y = b.y + b.height / 2;
     remember();
     spin = {
       x,
       y,
+      px: e.clientX,
+      py: e.clientY,
       start:
-        items[sel].r +
-        (view90 ? 90 : 0) -
+        items[sel].r -
         (Math.atan2(e.clientY - y, e.clientX - x) * 180) / Math.PI,
     };
-    el.setPointerCapture(e.pointerId);
-    e.stopImmediatePropagation();
+    e.target.setPointerCapture(e.pointerId);
   },
   true,
 );
 onpointermove = (e) => {
-  if (spin) {
-    let { x, y, start } = spin,
-      n = start + (Math.atan2(e.clientY - y, e.clientX - x) * 180) / Math.PI;
-    rotateTo(((n + 540) % 360) - 180);
-  } else move(e);
+  if (!spin) return move(e);
+  const { x, y, px, py, start } = spin;
+  if (!spin.go && Math.hypot(e.clientX - px, e.clientY - py) < 4) return;
+  spin.go = true;
+  B.children[sel].querySelector(".knob").classList.add("turningKnob");
+  let n = start + (Math.atan2(e.clientY - y, e.clientX - x) * 180) / Math.PI;
+  const snap = Math.round(n / 90) * 90;
+  if (e.shiftKey) n = Math.round(n / 15) * 15;
+  else if (Math.abs(n - snap) < 3) n = snap;
+  rotateTo(wrapDeg(n));
 };
 onpointerup = onpointercancel = (e) => {
   if (spin) {
+    if (e.type === "pointercancel")
+      rotateTo(JSON.parse(pendingStep.data)[sel].r);
+    else if (!spin.go) rotateTo(wrapDeg(items[sel].r + 90));
     spin = null;
+    finishStep();
+    select(sel);
     save();
   }
   up(e);

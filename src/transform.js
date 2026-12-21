@@ -23,15 +23,26 @@ function duplicate() {
 }
 const pickBase = select;
 select = function (i) {
-  B.querySelectorAll(".handle").forEach((h) => h.remove());
+  B.querySelectorAll(".handle,.knob").forEach((h) => h.remove());
   pickBase(i);
   if (i < 0 || !items[i]) return;
   let a = items[i],
     el = B.children[i];
-  bar.insertAdjacentHTML(
-    "afterbegin",
-    btn("转90°", "twist(90)") + btn("180°", "twist(180)"),
-  );
+  const knob = document.createElement("button");
+  knob.className = "knob";
+  knob.title = "拖动旋转 · 点击转 90°";
+  knob.setAttribute("aria-label", knob.title);
+  knob.innerHTML =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 7M20 5v6h-6"/></svg>';
+  knob.onclick = (e) => {
+    if (e.detail === 0) twist(90);
+  };
+  el.append(knob);
+  const rad = ((a.r + (view90 ? 90 : 0)) * Math.PI) / 180;
+  const room = el.getBoundingClientRect(),
+    area = desk.getBoundingClientRect();
+  if (room.top - area.top < 78 && Math.cos(rad) > 0.5)
+    knob.classList.add("under");
   bar.insertAdjacentHTML("beforeend", btn("复制", "duplicate()"));
   for (let [x, y] of [
     [0, 0],
@@ -45,14 +56,19 @@ select = function (i) {
   ]) {
     let h = document.createElement("b");
     h.className = "handle";
-    h.title = x == 0.5 ? "调高度" : y == 0.5 ? "调宽度" : "等比缩放";
+    h.title =
+      x == 0.5 ? "调高度" : y == 0.5 ? "调宽度" : "自由调整 · Shift 等比缩放";
     h.style.cssText =
       "left:" +
       x * 100 +
       "%;top:" +
       y * 100 +
       "%;cursor:" +
-      (x == 0.5 ? "ns" : y == 0.5 ? "ew" : x == y ? "nwse" : "nesw") +
+      ["ew", "nwse", "ns", "nesw"][
+        (Math.round(((Math.atan2(y - 0.5, x - 0.5) + rad) * 4) / Math.PI) +
+          16) %
+          4
+      ] +
       "-resize";
     el.append(h);
     h.onpointerdown = (e) => {
@@ -75,7 +91,7 @@ function sizeMove(e) {
     sy = y * 2 - 1;
   let w = b.w + (dx * c + dy * t) * sx,
     h = b.h + (dy * c - dx * t) * sy;
-  if (sx && sy) {
+  if (sx && sy && e.shiftKey) {
     let q = Math.max(
       24 / Math.min(b.w, b.h),
       Math.min(
@@ -89,6 +105,9 @@ function sizeMove(e) {
   }
   w = Math.min(950, Math.max(24, w));
   h = Math.min(695, Math.max(18, h));
+  if (Math.abs(w - b.w) < 0.001 && Math.abs(h - b.h) < 0.001 && !scaling.go)
+    return;
+  scaling.go = true;
   let dw = w - b.w,
     dh = h - b.h;
   Object.assign(a, {
@@ -99,7 +118,8 @@ function sizeMove(e) {
   });
   pos(el, a);
   if (textItem(a) && sx && sy) {
-    a.size = Math.max(9, Math.round((point(b) * w) / b.w));
+    a.fitNote = false;
+    a.size = Math.max(9, Math.round(point(b) * Math.min(w / b.w, h / b.h)));
     styleType(el.firstChild, a);
   }
 }
@@ -111,8 +131,13 @@ onpointermove = (e) => {
 };
 onpointerup = onpointercancel = (e) => {
   if (scaling) {
+    if (e.type === "pointercancel") {
+      items[sel] = scaling.start;
+      pendingStep = null;
+      render();
+    }
     scaling = null;
-    save();
+    if (finishStep()) save();
     return;
   }
   prevEnd(e);

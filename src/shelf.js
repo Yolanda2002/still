@@ -1,7 +1,7 @@
 const header = document.querySelector("header");
 header.querySelector("div").hidden = true;
 header.firstElementChild.innerHTML =
-  '<button onclick="showShelf()">‹　书架</button>　Still.';
+  '<button onclick="showShelf()"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>书架</button><em class="wordmark">Still.</em>';
 header.insertAdjacentHTML(
   "beforeend",
   '<button id=bookName title="更改书名、分类和封面" onclick="bookForm(active)"></button>',
@@ -205,13 +205,13 @@ function openVolume(m) {
     .catch(storageFailure);
 }
 const oldSave = save;
-save = function () {
+save = function (manual = false) {
   if (!ready || !active) return;
   if (active.count != pages.length) {
     active.count = pages.length;
     storeLibrary();
   }
-  oldSave();
+  oldSave(manual);
 };
 function dateSticker() {
   let d = new Date();

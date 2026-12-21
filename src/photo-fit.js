@@ -147,7 +147,7 @@ function refreshFit() {
   let whole = isWhole(a, slot);
   group.children[0].classList.toggle("selectedFit", whole);
   group.children[1].classList.toggle("selectedFit", !whole);
-  let crop = bar.querySelector('button[onclick="cropSlot()"]');
+  let crop = moreTools.querySelector('button[onclick="cropSlot()"]');
   if (crop) crop.hidden = whole;
 }
 select = function (i) {
@@ -161,6 +161,12 @@ select = function (i) {
   group.children[0].onclick = () => applyFit("contain");
   group.children[1].onclick = () => applyFit("cover");
   group.children[2].onclick = () => chooseFrameDesign(a, 9);
+  const extra = document.createElement("div");
+  extra.className = "photoActions";
+  extra.append(group.children[2]);
+  const crop = bar.querySelector('button[onclick="cropSlot()"]');
+  if (crop) extra.append(crop);
+  moreTools.prepend(extra);
   bar.prepend(group);
   refreshFit();
   bar.scrollLeft = 0;
@@ -229,4 +235,4 @@ fillFrame = function (v, q = 0) {
   } else panel(1);
 };
 innerLesson[3][4] =
-  "点「换框」保留整张照片。「铺满」会裁掉超出的部分，可再点「取景」。点「原片无框」恢复原比例。";
+  "点「换框」保留整张照片。「铺满」会裁掉超出的部分，在「•••」里可取景或选「原片无框」恢复比例。";
