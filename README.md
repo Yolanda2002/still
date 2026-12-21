@@ -6,9 +6,10 @@
 
 ## 运行和发布
 
-纯静态网站。在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`，用浏览器访问 `http://127.0.0.1:8080/`。线上使用 HTTPS。GitHub Pages 从 main 分支根目录发布，无需打包。更换域名时保留目录结构即可。
+纯静态网站。在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`，用浏览器访问 `http://127.0.0.1:8080/`。线上使用 HTTPS。GitHub Pages 从 main 分支根目录发布，仓库中已包含生成的首页。更换域名时保留目录结构即可。
 
-- `index.html` 按依赖顺序加载普通脚本。编辑器使用共享的全局作用域，调整加载顺序后需要测试打开书架、选排版和保存。
+- 编辑 `template.html`、`src/`、`app.css` 或素材后，在安装了 Pillow、fonttools、brotli 的 Python 环境运行 `python3 build.py` 并提交生成的 `index.html`。首页内嵌首屏预览和字体子集，高清素材按需加载。
+- `template.html` 按依赖顺序加载普通脚本。编辑器使用共享的全局作用域，调整加载顺序后需要测试打开书架、选排版和保存。
 - `assets/` 存放随应用发布的 WebP 和 WOFF2。文件名带内容摘要。替换素材时同步更新脚本或样式中的路径，保持素材数组中的编号稳定，以免旧手帐引用错误。
 - 字体许可见 [licenses/fonts.txt](licenses/fonts.txt)。实拍图片来源链接见 [src/pages.js](src/pages.js)。
 

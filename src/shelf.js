@@ -198,7 +198,12 @@ function openVolume(m) {
       shelfEl.hidden = true;
       z = 1;
       ready = true;
-      frames();
+      if (typeof phone === "undefined" || !phone.matches) frames();
+      else {
+        mode = 7;
+        L.replaceChildren();
+        target = frameTarget = null;
+      }
       resetPage();
       fit();
     })
