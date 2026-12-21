@@ -90,6 +90,59 @@ spec(
   ],
   "JOURNAL",
 );
+// Append designs so existing journal references remain stable.
+const lightStart = specs.length;
+for (const [name, style, pad = 0, bottom = pad, caption = ""] of [
+  ["窄白边", "slim", 2],
+  ["铅笔线", "graphite"],
+  ["浅浮影", "shadow"],
+  ["雾面圆角", "softEdge"],
+  ["奶白相纸", "ivory", 4],
+  ["细黑边", "inkEdge", 1],
+  ["香槟金线", "brass", 2.5],
+  ["银灰双线", "twinEdge", 4],
+  ["白色内线", "insetLine"],
+  ["取景四角", "finder", 3],
+  ["旧式相角", "corners", 1],
+  ["透明夹片", "glassEdge", 5],
+  ["下沿留白", "margin", 3, 13],
+  ["小字印相", "caption", 3, 15, "a quiet day"],
+  ["上下白边", "wideEdge"],
+  ["左右留白", "sideEdge"],
+  ["虚线针脚", "seam", 4],
+  ["柔粉衬纸", "blush", 5],
+  ["雾蓝衬纸", "mist", 4],
+  ["牛皮纸背", "kraft", 3],
+  ["叠页", "offsetPaper", 3],
+  ["半透明胶带", "taped", 3],
+  ["四周留白", "galleryMat", 10],
+  ["黑白印样", "negativeEdge", 2, 11, "FRAME   /   01"],
+]) {
+  const box =
+    style === "wideEdge"
+      ? [0, 6, 100, 88]
+      : style === "sideEdge"
+        ? [8, 0, 84, 100]
+        : [pad, pad, 100 - 2 * pad, 100 - pad - bottom];
+  spec(name, "lightFrame " + style, 310, 220, [box], caption);
+}
+function eachFrame(g, fn) {
+  const order = [
+    9,
+    ...seq(lightStart, specs.length - lightStart),
+    ...seq(0, lightStart).filter((i) => i !== 9),
+  ];
+  for (const i of order) {
+    const d = specs[i];
+    if (
+      g === 4
+        ? i < lightStart && i !== 9
+        : g && Math.min(3, d.boxes.length) !== g
+    )
+      continue;
+    fn(d, i);
+  }
+}
 function isFrame(a) {
   return a && ["photo", "film"].includes(a.k);
 }
@@ -167,22 +220,22 @@ function frames(a = null, g = 0) {
   L.replaceChildren();
   L.parentNode.scrollTop = 0;
   [...nav.children].forEach((e, i) => (e.className = i == 7 ? "on" : ""));
-  $("title").textContent = a ? "更换相框" : "相框 · 24";
+  $("title").textContent = a ? "更换相框" : "相框 · " + specs.length;
   tabs.innerHTML =
-    ["全部", "单张", "双联", "多格"]
+    ["全部", "单张", "双联", "多格", "轻量"]
       .map((v, i) => btn(v, "frames(frameTarget," + i + ")"))
       .join("") +
     '<div class="hint">' +
     (a ? "保留原图，切回多格可找回余下照片。" : "选框后，点任意一格换照片。") +
     "</div>";
   tabs.children[g].className = "on";
-  specs.forEach((d, i) => {
-    if (g && Math.min(3, d.boxes.length) != g) return;
+  eachFrame(g, (d, i) => {
     let b = document.createElement("button"),
       f = face(setDesign(i, a)),
       scale = Math.min(85 / d.w, 110 / d.h);
     f.style.width = d.w * scale + "px";
     f.style.height = d.h * scale + "px";
+    b.dataset.frame = i;
     b.append(f, d.name);
     b.onclick = () => {
       slot = 0;

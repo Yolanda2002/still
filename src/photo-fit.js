@@ -90,6 +90,7 @@ setDesign = function (i, a) {
     design(a) == 9 || design(a) < 0
       ? Math.max(a.w, a.h) - (design(a) < 0 ? 18 : 0)
       : a.originalLong || Math.max(a.w, a.h);
+  if (i >= lightStart) Object.assign(b, { x: a.x, y: a.y, w: a.w, h: a.h });
   if (i === 9) restoreShape(b, ratioOf(a));
   return b;
 };
@@ -101,6 +102,11 @@ async function chooseFrameDesign(a, i) {
     sel = items.indexOf(a);
     slot = 0;
     let b = setDesign(i, a);
+    if (i >= lightStart && q) {
+      const box = specs[i].boxes[0];
+      b.originalLong = Math.max(a.w, a.h);
+      restoreShape(b, (q * box[3]) / box[2]);
+    }
     if (q) {
       b.ratios = { ...a.ratios, 0: q };
       b.ratio = q;
@@ -116,10 +122,15 @@ frames = function (a = null, g = 0) {
   tabs.querySelector(".hint").textContent =
     "无框按原比例显示。其他相框默认保留整张照片，选「铺满」可裁切。";
   let index = 0;
-  specs.forEach((d, i) => {
-    if (g && Math.min(3, d.boxes.length) !== g) return;
+  eachFrame(g, (d, i) => {
     let b = L.children[index++];
     b.onclick = () => chooseFrameDesign(a, i);
+    if (i >= lightStart) {
+      const box = d.boxes[0],
+        q = (ratioOf(a) * box[3]) / box[2] || a.w / a.h;
+      b.firstChild.style.width = Math.min(85, 110 * q) + "px";
+      b.firstChild.style.height = Math.min(110, 85 / q) + "px";
+    }
     if (i === 9) {
       let q = ratioOf(a);
       if (q) {

@@ -326,6 +326,14 @@ onkeydown = (e) => {
     return;
   }
   if (sel >= 0) {
+    if (
+      (e.shiftKey && (e.code === "BracketRight" || k === "}")) ||
+      (mod && k === "]")
+    ) {
+      e.preventDefault();
+      lift();
+      return;
+    }
     if (mod && (k == "c" || k == "x")) {
       e.preventDefault();
       stash = structuredClone(items[sel]);

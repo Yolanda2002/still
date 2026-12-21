@@ -137,6 +137,7 @@ function render() {
       if (f.isContentEditable) return;
       t.stopPropagation();
       select(i);
+      if (t.button === 2) return;
       drag = { i, e, x: t.clientX, y: t.clientY, X: a.x, Y: a.y };
       e.setPointerCapture(t.pointerId);
     };
@@ -187,6 +188,7 @@ function resize(q) {
   });
 }
 function lift() {
+  if (sel < 0 || sel === items.length - 1 || turning) return;
   change(() => {
     items.push(...items.splice(sel, 1));
     sel = items.length - 1;

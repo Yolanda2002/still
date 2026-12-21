@@ -70,3 +70,63 @@ select = function (i) {
   };
   bar.append(more);
 };
+
+// A separate control stays reachable even when another image covers the selection.
+const frontChip = document.createElement("button");
+frontChip.id = "frontChip";
+frontChip.hidden = true;
+frontChip.innerHTML =
+  '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2h12M4 9l4-4 4 4M8 5v9"/></svg>置顶';
+frontChip.title = "移到最上层 · Shift + ]";
+frontChip.onclick = () => lift();
+desk.append(frontChip);
+function placeFrontChip() {
+  const el = B.children[sel];
+  frontChip.hidden =
+    !ready ||
+    !el ||
+    sel === items.length - 1 ||
+    turning ||
+    !!drag?.go ||
+    !!spin ||
+    !!scaling ||
+    bar.classList.contains("editingBar");
+  if (frontChip.hidden) return;
+  const r = el.getBoundingClientRect(),
+    d = desk.getBoundingClientRect();
+  let x = r.right - d.left - 67,
+    y = r.top - d.top - 43;
+  if (y < 50) y = r.bottom - d.top + 12;
+  if (y > d.height - 80) y = r.top - d.top + 14;
+  frontChip.style.left = Math.min(d.width - 72, Math.max(8, x)) + "px";
+  frontChip.style.top = Math.min(d.height - 75, Math.max(48, y)) + "px";
+}
+new MutationObserver(placeFrontChip).observe(B, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["style", "class"],
+});
+new ResizeObserver(placeFrontChip).observe(desk);
+window.addEventListener("pointerup", () =>
+  requestAnimationFrame(placeFrontChip),
+);
+window.addEventListener("pointercancel", () =>
+  requestAnimationFrame(placeFrontChip),
+);
+B.addEventListener("contextmenu", (e) => {
+  const item = e.target.closest(".item");
+  if (!item || e.target.isContentEditable || turning) return;
+  e.preventDefault();
+  const i = [...B.children].indexOf(item);
+  if (i < 0) return;
+  if (i !== sel) select(i);
+  moreTools.hidden = false;
+  bar.querySelector(".moreToggle")?.setAttribute("aria-expanded", "true");
+  moreTools.style.left =
+    Math.max(6, Math.min(e.clientX, innerWidth - moreTools.offsetWidth - 6)) +
+    "px";
+  moreTools.style.top =
+    Math.max(6, Math.min(e.clientY, innerHeight - moreTools.offsetHeight - 6)) +
+    "px";
+});

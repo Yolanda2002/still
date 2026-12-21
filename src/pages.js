@@ -266,6 +266,47 @@ function layers() {
         paper: "纱纸",
         tape: "胶带",
       }[a.k] || String(a.v).slice(0, 9));
+    b.classList.add("layerRow");
+    const grip = document.createElement("span");
+    grip.className = "layerGrip";
+    grip.textContent = "⠿";
+    grip.title = "拖到第一行即可置顶";
+    b.prepend(grip);
+    grip.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      grip.setPointerCapture(e.pointerId);
+      const rows = [...L.children];
+      let next = i;
+      const clear = () =>
+        rows.forEach((row) => row.classList.remove("dropBefore", "dropAfter"));
+      grip.onpointermove = (ev) => {
+        clear();
+        const pane = L.parentNode,
+          box = pane.getBoundingClientRect();
+        if (ev.clientY < box.top + 32) pane.scrollTop -= 18;
+        if (ev.clientY > box.bottom - 32) pane.scrollTop += 18;
+        const over = rows.findIndex(
+          (row) => ev.clientY < row.getBoundingClientRect().bottom,
+        );
+        next = over < 0 ? 0 : rows.length - 1 - over;
+        if (next !== i)
+          rows[rows.length - 1 - next].classList.add(
+            next > i ? "dropBefore" : "dropAfter",
+          );
+      };
+      grip.onpointerup = () => {
+        clear();
+        grip.onpointermove = null;
+        if (items[i] !== a) return;
+        select(i);
+        if (next !== i) layer(next - i);
+      };
+      grip.onpointercancel = () => {
+        clear();
+        grip.onpointermove = null;
+      };
+    };
     b.onclick = () => select(i);
     L.prepend(b);
   });

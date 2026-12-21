@@ -232,6 +232,7 @@ select = function (i) {
     bar.querySelector("select")?.remove();
     bar.insertAdjacentHTML("afterbegin", btn("字体", "openTypes()"));
     let g = groupsType.findIndex((l) => l.includes(currentFont(a)));
+    if (mode === 6) return;
     if (mode != 2 || before != i) openTypes(Math.max(g, 0));
     else openTypes(typeGroup, true);
   } else if (mode == 2) openTypes(typeGroup, true);
