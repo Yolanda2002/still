@@ -1,0 +1,228 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><meta name="theme-color" content="#fafaf9" /><meta
+  name="apple-mobile-web-app-capable"
+  content="yes"
+/><meta name="referrer" content="no-referrer" /><meta
+  http-equiv="Content-Security-Policy"
+  content="connect-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+/><title>Still · 日光手帐</title>
+<link rel="stylesheet" href="app.css" />
+<script defer src="src/storage.js"></script>
+
+<header>
+  <strong>◧　Still.</strong>
+  <div>
+    <button onclick="day(-1)">‹</button
+    ><input type="date" id="date" onchange="loadDay()" /><button
+      onclick="day(1)"
+    >
+      ›
+    </button>
+  </div>
+  <span
+    ><small id="statusText"></small
+    ><button title="撤销" onclick="undo()">↶</button
+    ><button title="保存" onclick="save()">保存</button></span
+  >
+</header>
+<main>
+  <nav id="nav"></nav>
+  <aside>
+    <h3 id="title"></h3>
+    <div id="tabs"></div>
+    <div id="list"></div>
+  </aside>
+  <section id="desk">
+    <div id="book"></div>
+    <footer>
+      <button onclick="zoom(-0.1)">−</button
+      ><button
+        id="pct"
+        onclick="
+          z = 1;
+          fit();
+        "
+      ></button
+      ><button onclick="zoom(0.1)">＋</button>│<button onclick="layout(0)">
+        ✧ 自动排版
+      </button>
+    </footer>
+    <div hidden id="bar"></div>
+  </section>
+</main>
+<input hidden id="file" type="file" accept="image/*" multiple />
+<script defer src="src/canvas.js"></script>
+
+<script defer src="src/pages.js"></script>
+
+<script defer src="src/materials.js"></script>
+
+<script defer src="src/type.js"></script>
+
+<div id="shelf">
+  <div class="topline">
+    <strong>◧　Still.</strong><small>PRIVATE JOURNALS</small>
+  </div>
+  <div class="shead">
+    <h1>我的书架</h1>
+    <i>My journals</i
+    ><button class="darkbtn" onclick="bookForm()">＋ 新建手帐</button>
+  </div>
+  <div id="filters"></div>
+  <div id="volumes"></div>
+</div>
+<dialog id="editor">
+  <form id="meta">
+    <h2 id="formTitle"></h2>
+    本子名称<input id="nameIn" required maxlength="22" />分类<input
+      id="catIn"
+      list="cats"
+      maxlength="12"
+      required
+    /><datalist id="cats"></datalist>封面
+    <div id="swatches"></div>
+    <button type="button" onclick="editor.close()">取消</button
+    ><button class="darkbtn">确定</button>
+  </form>
+</dialog>
+<script defer src="src/shelf.js"></script>
+
+<script defer src="src/transform.js"></script>
+
+<script defer src="src/covers.js"></script>
+
+<input type="file" id="coverUpload" accept="image/*" hidden />
+<dialog id="folio">
+  <h2>翻阅手帐<button onclick="folio.close()">关闭</button></h2>
+  <div id="tiles"></div>
+  <h3>在当前页后插入</h3>
+  <div id="addPlans"></div>
+</dialog>
+<script defer src="src/decorations.js"></script>
+
+<dialog id="gallery">
+  <div class="sticky">
+    <div class="ghead">
+      <h2 id="gtitle">排版图册</h2>
+      <button onclick="showGroup(0)">全部 60</button
+      ><button onclick="showGroup(1)">横排 30</button
+      ><button onclick="showGroup(2)">竖排 30</button
+      ><select id="themeFilter" onchange="showGroup(filterG)"></select
+      ><button onclick="gallery.close()">关闭 ×</button>
+    </div>
+    <p id="guide"></p>
+  </div>
+  <div id="galleryList"></div>
+</dialog>
+<script defer src="src/paper.js"></script>
+
+<script defer src="src/cover-history.js"></script>
+
+<script defer src="src/cover-options.js"></script>
+
+<script defer src="src/cover-title.js"></script>
+
+<dialog id="proof">
+  <div class="proofHead">
+    <button onclick="proof.close()">‹ 返回图册</button
+    ><strong id="proofName"></strong
+    ><button onclick="browseProof(-1)">‹ 上一款</button
+    ><button onclick="browseProof(1)">下一款 ›</button
+    ><button onclick="rotateProof()">↻ 转 90°</button
+    ><button class="darkbtn" id="chooseSpread">插入新跨页</button>
+  </div>
+  <div id="proofSpace"></div>
+</dialog>
+<script defer src="src/texture.js"></script>
+
+<script defer src="src/orientation.js"></script>
+
+<script defer src="src/coordinates.js"></script>
+
+<dialog id="guideBook" aria-label="手帐入门">
+  <div class="gTop">
+    <strong>Still.</strong
+    ><button id="guidePlay" onclick="playGuide()">暂停</button
+    ><button onclick="guideBook.close()">跳过教程 ×</button>
+  </div>
+  <div class="gBody">
+    <div id="guideStage"></div>
+    <div class="gSteps">
+      <h2>写下你的第一页</h2>
+      <button onclick="guideStep(0)">
+        <i>01</i><b>先选一款排版</b
+        ><span
+          >打开一本手帐，点左侧「排版」。选中缩略图看大图，再点「插入新跨页」。原来的页会保留。</span
+        >
+      </button>
+      <button onclick="guideStep(1)">
+        <i>02</i><b>换上照片，写几句话</b
+        ><span
+          >点相框里的照片，从左侧选图或导入自己的照片。双击文字直接改写，也可以换字体、调字号。</span
+        >
+      </button>
+      <button onclick="guideStep(2)">
+        <i>03</i><b>也可以从空白页拼起</b
+        ><span
+          >点「页览」选「自由留白」。先放照片，再叠纱纸、贴胶带。拖动调位置，拉四角缩放，用「图层」调整前后顺序。</span
+        >
+      </button>
+    </div>
+  </div>
+  <div class="gBottom">
+    <small id="guideDest"></small
+    ><button id="guideFree" onclick="startWriting(false)">加空白页</button
+    ><button class="primary" onclick="startWriting(true)">去选排版 →</button>
+  </div>
+</dialog>
+<script defer src="src/guides.js"></script>
+
+<script defer src="src/empty-page.js"></script>
+
+<script defer src="src/layout-entry.js"></script>
+
+<script defer src="src/keyboard.js"></script>
+
+<dialog id="lesson" aria-label="手帐教程">
+  <div class="lessonTop">
+    <span id="lessonTopName"></span><small id="lessonCount"></small
+    ><button onclick="lesson.close()">关闭 ×</button>
+  </div>
+  <div id="lessonTabs"></div>
+  <div id="lessonBody">
+    <div id="showCase"></div>
+    <div id="lessonInfo"></div>
+  </div>
+  <div class="lessonEnd">
+    <button id="goBackLesson" onclick="lessonPage(lessonIndex - 1)">
+      ‹ 上一步</button
+    ><button id="goNextLesson" onclick="lessonPage(lessonIndex + 1)">
+      下一步 ›</button
+    ><button id="lessonGo"></button>
+  </div>
+</dialog>
+<script defer src="src/lessons.js"></script>
+
+<script defer src="src/controls.js"></script>
+
+<script defer src="src/photo-fit.js"></script>
+
+<script defer src="src/library.js"></script>
+
+<dialog id="writeDialog">
+  <form id="textForm">
+    <b>写下这一刻</b
+    ><textarea id="mobileText" placeholder="今天想记住什么？"></textarea>
+    <div style="display: flex">
+      <button type="button" onclick="writeDialog.close()">取消</button
+      ><button class="darkbtn">写入手帐</button>
+    </div>
+  </form>
+</dialog>
+<script defer src="src/mobile.js"></script>
+
+<script defer src="src/mobile-guide.js"></script>
+
+<script defer src="src/mobile-text.js"></script>

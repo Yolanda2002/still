@@ -1,0 +1,308 @@
+const specs = [],
+  basePanel = panel,
+  baseFace = face,
+  baseSelect = select,
+  baseSwap = swap;
+let slot = 0,
+  frameTarget = null,
+  frameGroup = 0;
+function spec(name, style, w, h, boxes, label = "") {
+  specs.push({ name, style, w, h, boxes, label });
+}
+function cells(cols, rows, x = 5, y = 5, g = 3, b = y) {
+  let w = (100 - 2 * x - g * (cols - 1)) / cols,
+    h = (100 - y - b - g * (rows - 1)) / rows;
+  return seq(0, cols * rows).map((i) => [
+    x + (i % cols) * (w + g),
+    y + Math.floor(i / cols) * (h + g),
+    w,
+    h,
+  ]);
+}
+spec("拍立得", "", 288, 345, cells(1, 1, 5, 4, 0, 20), "quiet moments");
+spec("细金画框", "gold", 272, 340, cells(1, 1, 9, 7));
+spec("拱窗", "arch", 242, 338, cells(1, 1, 4, 3));
+spec("椭圆肖像", "oval", 236, 310, cells(1, 1, 5, 4));
+spec(
+  "旅行邮票",
+  "stamp2",
+  230,
+  272,
+  cells(1, 1, 8, 7, 0, 17),
+  "POSTAGE   ·   35",
+);
+spec("撕边相纸", "torn", 330, 238, cells(1, 1, 4, 6));
+spec(
+  "黑卡留白",
+  "dark",
+  300,
+  312,
+  cells(1, 1, 9, 8, 0, 20),
+  "Nº 01   /   STILL",
+);
+spec("圆形剪影", "oval", 226, 226, cells(1, 1, 2, 2));
+spec("宽银幕", "film2", 386, 190, cells(1, 1, 3, 13));
+spec("原片无框", "transparent", 326, 245, cells(1, 1, 0, 0));
+spec("双联明信片", "", 386, 217, cells(2, 1, 4, 7, 3, 18), "POSTCARD   ·   02");
+spec("双拱门", "transparent", 340, 224, cells(2, 1, 0, 0, 4));
+spec("半格胶片", "film2", 390, 182, cells(2, 1, 2, 13, 2));
+spec("竖版双照", "dark", 205, 366, cells(1, 2, 6, 4, 3));
+spec(
+  "旧车票",
+  "ticket",
+  382,
+  188,
+  [
+    [6, 8, 55, 73],
+    [65, 8, 29, 73],
+  ],
+  "TRAVEL   •   0027",
+);
+spec("三格底片", "film2", 396, 147, cells(3, 1, 2, 13, 1.5));
+spec("自拍亭", "", 156, 402, cells(1, 3, 6, 3, 2, 8), "MEMORY");
+spec("杂志拼贴", "", 365, 290, [
+  [4, 5, 55, 90],
+  [62, 5, 34, 43],
+  [62, 51, 34, 44],
+]);
+spec("圆形三联", "transparent", 390, 124, cells(3, 1, 0, 0, 3));
+spec("四季方格", "lace", 318, 318, cells(2, 2, 5, 5, 2));
+spec(
+  "暗房印样",
+  "dark",
+  378,
+  265,
+  cells(3, 2, 4, 5, 2, 13),
+  "CONTACT   SHEET   /   06",
+);
+spec("九宫格", "", 342, 342, cells(3, 3, 4, 4, 2));
+spec("四帧宽幅", "film2", 420, 132, cells(4, 1, 2, 14, 1.5));
+spec(
+  "画报封面",
+  "",
+  325,
+  390,
+  [
+    [5, 4, 90, 58],
+    [5, 65, 28, 25],
+    [36, 65, 28, 25],
+    [67, 65, 28, 25],
+  ],
+  "JOURNAL",
+);
+function isFrame(a) {
+  return a && ["photo", "film"].includes(a.k);
+}
+function values(a) {
+  return a.slots || (a.k == "film" ? films[a.v] : [a.v]);
+}
+function design(a) {
+  return a.design ?? (a.k == "film" ? 15 : -1);
+}
+face = function (a) {
+  if (!isFrame(a) || design(a) < 0) return baseFace(a);
+  let d = specs[design(a)],
+    e = document.createElement("div");
+  e.className = "mount " + d.style;
+  d.boxes.forEach(([x, y, w, h], j) => {
+    let i = document.createElement("i"),
+      v = values(a)[j];
+    i.dataset.slot = j;
+    i.style.cssText =
+      "left:" +
+      x +
+      "%;top:" +
+      y +
+      "%;width:" +
+      w +
+      "%;height:" +
+      h +
+      "%;background-image:url(" +
+      (pics[v] || v) +
+      ");background-position:" +
+      (a.crop?.[j] || "50% 50%");
+    if (design(a) == 11) i.style.borderRadius = "50% 50% 0 0 / 38% 38% 0 0";
+    if (design(a) == 18) i.style.borderRadius = "50%";
+    e.append(i);
+  });
+  if (d.label) e.insertAdjacentHTML("beforeend", "<em>" + d.label + "</em>");
+  return e;
+};
+function setDesign(i, a) {
+  let d = specs[i],
+    vals = a ? [...values(a)] : [];
+  while (vals.length < d.boxes.length)
+    vals.push(36 + ((i * 3 + vals.length) % 32));
+  if (!a)
+    return {
+      ...obj(
+        "photo",
+        vals[0],
+        Math.round(480 - d.w / 2),
+        Math.round(350 - d.h / 2),
+        d.w,
+        d.h,
+      ),
+      design: i,
+      slots: vals,
+    };
+  let w = d.w,
+    h = d.h;
+  return {
+    ...a,
+    slots: vals,
+    design: i,
+    x: Math.max(0, Math.min(960 - w, a.x + (a.w - w) / 2)),
+    y: Math.max(0, Math.min(700 - h, a.y + (a.h - h) / 2)),
+    w,
+    h,
+  };
+}
+function frames(a = null, g = 0) {
+  mode = 7;
+  target = null;
+  frameTarget = a;
+  frameGroup = g;
+  L.className = "frames";
+  L.replaceChildren();
+  L.parentNode.scrollTop = 0;
+  [...nav.children].forEach((e, i) => (e.className = i == 7 ? "on" : ""));
+  $("title").textContent = a ? "更换相框" : "相框 · 24";
+  tabs.innerHTML =
+    ["全部", "单张", "双联", "多格"]
+      .map((v, i) => btn(v, "frames(frameTarget," + i + ")"))
+      .join("") +
+    '<div class="hint">' +
+    (a ? "保留原图，切回多格可找回余下照片。" : "选框后，点任意一格换照片。") +
+    "</div>";
+  tabs.children[g].className = "on";
+  specs.forEach((d, i) => {
+    if (g && Math.min(3, d.boxes.length) != g) return;
+    let b = document.createElement("button"),
+      f = face(setDesign(i, a)),
+      scale = Math.min(85 / d.w, 110 / d.h);
+    f.style.width = d.w * scale + "px";
+    f.style.height = d.h * scale + "px";
+    b.append(f, d.name);
+    b.onclick = () => {
+      slot = 0;
+      if (a && items.includes(a)) {
+        change(() => {
+          sel = items.indexOf(a);
+          Object.assign(a, setDesign(i, a));
+        });
+      } else add(setDesign(i));
+      choose();
+    };
+    L.append(b);
+  });
+}
+nav.insertAdjacentHTML(
+  "beforeend",
+  btn('<div style="font-size:22px">▧</div>相框', "frames()"),
+);
+nav.lastChild.style.order = -1;
+panel = function (n, g = 0, t = null) {
+  if (n == 7) return frames();
+  frameTarget = null;
+  basePanel(n, g, t);
+  if (n == 1 && t) {
+    let count = specs[design(t)]?.boxes.length || 1;
+    $("title").textContent = "替换照片 · " + (slot + 1) + " / " + count;
+    if (count > 1) {
+      let div = document.createElement("div");
+      div.style.width = "100%";
+      div.innerHTML = seq(0, count)
+        .map((j) => btn(j + 1, "pickSlot(" + j + ")"))
+        .join("");
+      div.children[slot].className = "on";
+      tabs.prepend(div);
+    }
+    markSlot();
+  }
+};
+function markSlot() {
+  B.querySelectorAll(".activeSlot").forEach((e) =>
+    e.classList.remove("activeSlot"),
+  );
+  if (target && items.includes(target))
+    B.children[items.indexOf(target)]
+      ?.querySelectorAll("i")
+      [slot]?.classList.add("activeSlot");
+}
+function pickSlot(j) {
+  if (!isFrame(items[sel])) return;
+  slot = j;
+  panel(1, 0, items[sel]);
+}
+function fillFrame(v) {
+  let a = target;
+  if (!a || !items.includes(a)) return;
+  change(() => {
+    sel = items.indexOf(a);
+    a.slots = [...values(a)];
+    a.slots[slot] = v;
+    if (a.k == "photo" && slot == 0) a.v = v;
+    if (a.crop) delete a.crop[slot];
+  });
+  let count = specs[design(a)]?.boxes.length || 1;
+  if (count > 1) {
+    slot = (slot + 1) % count;
+    panel(1, 0, a);
+  } else panel(1);
+}
+swap = function (v) {
+  if (target) fillFrame(v);
+  else baseSwap(v);
+};
+select = function (i) {
+  if (i != sel || (target && target != items[i])) {
+    slot = 0;
+    if (target || frameTarget) {
+      target = frameTarget = null;
+      if (mode == 1 || mode == 7) panel(mode);
+    }
+  }
+  baseSelect(i);
+  let a = items[i];
+  if (!isFrame(a)) return;
+  bar.insertAdjacentHTML(
+    "afterbegin",
+    btn("换框", "frames(items[sel])") +
+      (a.k == "film" ? btn("换图", "choose()") : "") +
+      (design(a) >= 0 ? btn("取景", "cropSlot()") : ""),
+  );
+};
+function cropSlot() {
+  change((a) => {
+    a.crop ??= {};
+    let opts = ["50% 50%", "0% 0%", "100% 100%", "25% 25%", "75% 75%"];
+    a.crop[slot] =
+      opts[(opts.indexOf(a.crop[slot] || opts[0]) + 1) % opts.length];
+  });
+  markSlot();
+}
+let press = null;
+B.addEventListener(
+  "pointerdown",
+  (e) => {
+    press =
+      e.target.dataset.slot != null
+        ? { x: e.clientX, y: e.clientY, j: +e.target.dataset.slot }
+        : null;
+  },
+  true,
+);
+window.addEventListener("pointerup", (e) => {
+  if (
+    press &&
+    Math.hypot(e.clientX - press.x, e.clientY - press.y) < 4 &&
+    isFrame(items[sel])
+  )
+    pickSlot(press.j);
+  press = null;
+});
+items = sample();
+pages = [items];
+render();
+controls();
