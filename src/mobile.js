@@ -1,16 +1,57 @@
 let phone = matchMedia(
-    "(max-width:820px),(max-height:540px) and (pointer:coarse)",
+    "(max-width:820px),(max-width:1100px) and (pointer:coarse)",
   ),
   drawer = document.querySelector("aside");
-if (phone.matches) {
-  drawer.insertAdjacentHTML("afterbegin", "<button id=trayX>收起 ↓</button>");
+{
+  const tools = document.createElement("div");
+  tools.id = "trayTools";
+  tools.innerHTML =
+    '<button id="traySize" aria-expanded="false">展开 ↑</button><button id="trayX">收起</button>';
+  drawer.prepend(tools);
+  tools.prepend(modHeading);
+  new ResizeObserver(() =>
+    drawer.style.setProperty("--nav-height", nav.offsetHeight + "px"),
+  ).observe(nav);
+  function expand(big) {
+    drawer.classList.toggle("large", big);
+    traySize.textContent = big ? "缩小 ↓" : "展开 ↑";
+    traySize.setAttribute("aria-expanded", big);
+  }
+  traySize.onclick = () => expand(!drawer.classList.contains("large"));
+  let startY;
+  tools.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    startY = e.clientY;
+    tools.setPointerCapture(e.pointerId);
+  });
+  tools.addEventListener("pointerup", (e) => {
+    if (startY == null) return;
+    const dy = e.clientY - startY;
+    startY = null;
+    if (dy < -24) expand(true);
+    if (dy > 24) {
+      if (drawer.classList.contains("large")) expand(false);
+      else tray(false);
+    }
+  });
+  tools.onpointercancel = () => {
+    startY = null;
+  };
+  phone.addEventListener("change", () => {
+    tray(false);
+    if (!phone.matches && ready) frames();
+    requestAnimationFrame(fit);
+  });
+
   drawer.classList.add("shut");
   function tray(open) {
+    if (!open) expand(false);
     drawer.classList.toggle("shut", !open);
     fit();
   }
   trayX.onclick = () => tray(false);
   nav.addEventListener("click", () => {
+    if (!phone.matches) return;
     tray(true);
     drawer.scrollTop = 0;
     requestAnimationFrame(fit);
@@ -40,18 +81,20 @@ if (phone.matches) {
   const moPanel = panel;
   panel = function (n, ...args) {
     moPanel(n, ...args);
-    if (n == 1 && ready) tray(true);
+    if (phone.matches && n == 1 && ready) tray(true);
   };
   const moSelect = select;
   select = function (i) {
     moSelect(i);
     if (i >= 0 && textItem(items[i])) {
       let b = bar.querySelector('[onclick="edit(sel)"]');
-      if (b) bar.prepend(b);
+      if (phone.matches && b) bar.prepend(b);
       bar.scrollLeft = 0;
     }
   };
+  const desktopEdit = edit;
   edit = function (i) {
+    if (!phone.matches) return desktopEdit(i);
     let a = items[i];
     if (!textItem(a) || writeDialog.open) return;
     mobileText.value = a.v;
@@ -71,7 +114,9 @@ if (phone.matches) {
     moAdd(a);
     tray(false);
   };
-  B.addEventListener("dblclick", (e) => e.preventDefault());
+  B.addEventListener("dblclick", (e) => {
+    if (phone.matches) e.preventDefault();
+  });
   const moLaunch = launchG;
   launchG = function (...args) {
     moLaunch(...args);
@@ -84,7 +129,7 @@ if (phone.matches) {
   const phoneFrames = frames;
   frames = function (...args) {
     phoneFrames(...args);
-    if (ready && args[0]) tray(true);
+    if (phone.matches && ready && args[0]) tray(true);
   };
   const mType = openTypes;
   openTypes = function (...args) {

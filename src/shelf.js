@@ -127,7 +127,7 @@ function drawShelf() {
       b.querySelector("i").style.backgroundImage =
         "url(" + pics[[36, 42, 48, 39, 38, 41][j]] + ")";
     b.onclick = () => openVolume(m);
-    d.querySelector("span").textContent = m.cat + "　·　" + m.count + " 组跨页";
+    d.querySelector("span").textContent = m.cat + " · " + m.count + " 跨页";
     d.querySelector(":scope > div > button").onclick = () => bookForm(m);
     volumes.append(d);
   });

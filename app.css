@@ -2708,7 +2708,7 @@ header .walkLink,
   color: #796e62;
 }
 
-@media (max-width: 820px), (max-height: 540px) and (pointer: coarse) {
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
   html,
   body {
     height: 100%;
@@ -3394,7 +3394,7 @@ header #statusText.failed {
   border-bottom: 1px solid #ede9e4;
   padding-bottom: 5px;
 }
-@media (max-width: 820px), (max-height: 540px) and (pointer: coarse) {
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
   header strong .wordmark {
     display: none;
   }
@@ -3604,4 +3604,368 @@ header #statusText.failed {
 .mount.negativeEdge em {
   font: 3cqw monospace;
   bottom: 2.5%;
+}
+:root {
+  --ink: #3e3731;
+  --muted: #76685d;
+  --ui:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+}
+#trayTools {
+  display: contents;
+}
+#traySize,
+#trayX,
+#bookMenu {
+  display: none;
+}
+#shelf .shead h1 {
+  font-family: ZCOOLXiaoWei, "Songti SC", serif;
+  font-weight: 400;
+  color: var(--ink);
+}
+#shelf .shead i {
+  display: block;
+  font-family: Allura, cursive;
+  color: #926e54;
+  white-space: nowrap;
+  transform: rotate(-5deg) translateY(4%);
+}
+#shelf .topline strong {
+  font:
+    600 28px Georgia,
+    serif;
+  letter-spacing: -1px;
+}
+#shelf .topline small {
+  font: 10px Georgia;
+  letter-spacing: 0.21em;
+  color: var(--muted);
+}
+#shelf #filters button,
+#shelf .darkbtn,
+#shelf .volume > div,
+header button,
+#trayTools button,
+#nav button {
+  font-family: var(--ui);
+}
+#shelf .volume > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#shelf .volume > div span {
+  color: var(--muted);
+  font-size: 13px;
+}
+#shelf .volume > div > button {
+  white-space: nowrap;
+  min-height: 34px;
+}
+#shelf {
+  background:
+    radial-gradient(ellipse at 18% 0%, #fdfbf8, transparent 72%), #efeeee;
+}
+#shelf .topline {
+  border-color: #79665335;
+}
+header button[title="保存"] {
+  display: inline-flex;
+  align-items: center;
+  color: white;
+  background: var(--ink);
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+#edition,
+#actions {
+  background: #fffcfa;
+  color: var(--ink);
+  border: 1px solid #d8d2cb;
+  border-radius: 16px;
+  max-width: min(92vw, 395px);
+  padding: 20px;
+  font: 14px/1.65 var(--ui);
+  box-shadow: 0 12px 40px #37291929;
+}
+#edition h2 {
+  font:
+    24px ZCOOLXiaoWei,
+    serif;
+  margin: 0 0 12px;
+}
+#edition button,
+#actions button,
+#edition a {
+  font: 14px var(--ui);
+  color: inherit;
+  padding: 11px 13px;
+  border: 1px solid #d8d2cb;
+  border-radius: 9px;
+  display: inline-block;
+  margin: 4px 0;
+  text-decoration: none;
+}
+#edition [hidden] {
+  display: none;
+}
+#edition p {
+  margin: 10px 0;
+}
+#edition #readFile,
+#actions button {
+  display: block;
+  width: 100%;
+}
+#edition #readFile {
+  background: var(--ink);
+  color: white;
+  text-align: center;
+}
+#edition .exit {
+  float: right;
+  border: none;
+  margin: -6px -8px 0 0;
+}
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
+  #shelf .topline {
+    height: 56px;
+  }
+  #shelf .topline small {
+    display: block;
+  }
+  #shelf .shead {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px 10px;
+    margin: 24px 0 10px;
+  }
+  #shelf .shead h1 {
+    grid-area: 1/1/2/3;
+    font-size: clamp(27px, 8.3vw, 40px);
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+  }
+  #shelf .shead i {
+    grid-area: 1/1/2/3;
+    margin-left: clamp(131px, 39vw, 190px);
+    font-size: clamp(28px, 8.3vw, 42px);
+    line-height: 1.1;
+    justify-self: start;
+  }
+  #shelf .shead button.darkbtn,
+  #shelf .shead #fromLayout {
+    margin: 0;
+    padding: 10px 2px;
+    font-size: 14px;
+    min-height: 43px;
+  }
+  #shelf #filters {
+    height: 50px;
+    padding: 0;
+    gap: 17px;
+  }
+  #shelf #filters button {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  #shelf #volumes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 6vw;
+    padding: 30px 1vw 18px;
+  }
+  #shelf .volume > div span {
+    font-size: 12px;
+  }
+  #shelf .volume > div > button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  #shelf .volume > div {
+    flex-wrap: wrap;
+  }
+  #shelf .cover {
+    margin: auto;
+  }
+  header {
+    display: flex;
+    gap: 3px;
+    justify-content: space-between;
+  }
+  header #bookName {
+    position: static !important;
+    transform: none !important;
+    order: 1;
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+    font-size: 15px;
+  }
+  header > span {
+    order: 2;
+    gap: 0;
+  }
+  header > span > button {
+    display: none !important;
+  }
+  header
+    > span
+    > button:is([title="保存"], [title="撤销"], #bookMenu, #exportBook) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+    height: 36px;
+    min-width: 32px;
+    font-size: 14px;
+  }
+  header strong {
+    gap: 0;
+  }
+  header strong button:first-child {
+    padding: 0 3px;
+    min-height: 40px;
+  }
+  header strong .walkLink {
+    display: none;
+  }
+  header #bookMenu {
+    letter-spacing: 1px;
+  }
+  header #statusText {
+    top: 56px;
+    right: 10px;
+    z-index: 30;
+  }
+  #trayTools {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fafaf9;
+    gap: 5px;
+    min-height: 46px;
+    touch-action: none;
+    border-bottom: 1px solid #e5dfd9;
+    margin: 0 0 9px;
+    padding: 5px 0 2px;
+  }
+  #trayTools:before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    width: 34px;
+    height: 4px;
+    border-radius: 3px;
+    background: #cfc8be;
+    left: calc(50% - 17px);
+  }
+  #trayTools .moduleHeading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0 auto 0 0;
+  }
+  #trayTools #title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0;
+    font-size: 15px;
+  }
+  #trayTools #moduleHelp {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  #trayTools :is(#trayX, #traySize) {
+    display: block;
+    font-size: 14px;
+    min-height: 38px;
+    padding: 4px 8px;
+    flex: none;
+  }
+  #traySize {
+    font-weight: 600;
+    color: #73563d;
+  }
+  main > aside {
+    height: min(37dvh, 320px);
+    padding: 0 12px 18px;
+    overscroll-behavior: contain;
+    background: #fafaf9;
+  }
+  main > aside.large {
+    height: min(65dvh, calc(100dvh - 210px - env(safe-area-inset-bottom)));
+  }
+  #nav {
+    min-height: 46px;
+  }
+  #nav button {
+    min-height: 42px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 600px) and (max-width: 1100px) {
+  #shelf #volumes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 5vw;
+  }
+}
+#shelf .topline small {
+  font: 13px var(--ui);
+  letter-spacing: 0;
+}
+#trayTools #moduleHelp {
+  font-size: 13px;
+}
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
+  header #statusText {
+    top: 94px;
+    right: 50%;
+    translate: 50% 0;
+  }
+  main > aside.large {
+    position: fixed;
+    bottom: calc(var(--nav-height, 60px) + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    z-index: 24;
+    height: min(67dvh, calc(100dvh - 110px - env(safe-area-inset-bottom)));
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -5px 24px #34281d21;
+  }
+  #nav button,
+  #shelf .volume > div span,
+  #shelf .volume > div > button,
+  #list.type small {
+    font-size: 13px;
+  }
+  #nav button {
+    white-space: nowrap;
+  }
+  #desk footer button {
+    font-size: 13px;
+  }
+  #shelf .shead h1 {
+    letter-spacing: 0;
+  }
+  #shelf .shead i {
+    margin-left: clamp(124px, 37vw, 180px);
+  }
+  #shelf .volume > div {
+    gap: 0;
+  }
+}
+@media (max-width: 355px) {
+  #shelf .volume > div span {
+    font-size: 12px;
+  }
+  #shelf .volume > div > button {
+    padding: 6px 3px;
+  }
 }
