@@ -26,7 +26,7 @@ html = re.sub(pattern,'',html)
 latin = ''.join(map(chr,range(32,127)))+'º·…—’'
 sample = '天温柔阳光瞬间拿手一束藏后远处提着鞋也水声移走那坐儿把有只为了记颜色山里起雾远处树淡下去在路边会听见水声还脚松针轻响有些日子不需要住时间提鞋海岸风日常手帐旅行花草自然我的书架内页教程使用排版从新建相框纸编辑照片换封面全部跨组加入今日心情光线特别好阳斜地落进房间窗帘被微风轻吹起我坐在边慢喝完了咖啡看着板上移动原来平凡的子里也藏这么多温柔瞬间木有声潮水退去留下细纹路剪短枝把玻璃瓶往旁挪一点和影之出小片明亮空白想写很沿长海岸走久段到时候已经鞋提手只为记住颜色山雾远处树淡听见脚松针响。，…「」、？｜＋'
 sample+=''.join(re.findall('[一-龥]',sources[1].split('function sample()')[1].split('let films')[0]))
-for name,text in [('LongCang',sample+latin),('ZCOOLXiaoWei',''.join(re.findall('[一-龥]',Path('src/texture.js').read_text().split('const letters')[0]))+'日常旅行花草手帐图册导出这本翻阅新建换封面胶带纱纸字体贴图层写下刻我的书架内页教程先挑一个喜欢的构图照片文字相框胶带纱纸贴层翻操作找到被遮住东西排版'),('MaShanZheng','日常手帐一段小的今天风很轻。沿着长的海岸，走了久'),('Allura',latin)]:
+for name,text in [('LongCang',sample+latin),('MaShanZheng','日常手帐一段小的今天风很轻。沿着长的海岸，走了久'),('Allura',latin)]:
     css+=face(name,text)
 
 previews={}
