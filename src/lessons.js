@@ -285,6 +285,12 @@ function lessonPage(i) {
   goBackLesson.disabled = i == 0;
   goNextLesson.disabled = i == list.length - 1;
   lesson.scrollTop = 0;
+  const currentTab = lessonTabs.children[i];
+  currentTab.setAttribute("aria-current", "step");
+  lessonTabs.scrollLeft =
+    currentTab.offsetLeft -
+    lessonTabs.offsetLeft -
+    (lessonTabs.clientWidth - currentTab.offsetWidth) / 2;
   lessonDemo();
   if (!noMotion)
     demoTimer = setInterval(() => {

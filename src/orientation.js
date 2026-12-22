@@ -140,12 +140,10 @@ showGroup = function (f, offset = 0) {
         ),
       )
       .join("") +
-    btn("关闭 ×", "gallery.close()");
+    btn("关闭", "gallery.close()");
   guide.textContent =
-    (f == -2
-      ? "300 款 · 48 个新构图 × 5 种变化，另保留 60 款旧版。"
-      : ids.length + " 款 · " + groupName(f) + "。") +
-    " 点缩略图看大图，可顺时针转本 90°。";
+    (f == -2 ? "共 300 款。" : ids.length + " 款 · " + groupName(f) + "。") +
+    "点缩略图预览，可旋转 90°。";
   for (let id of ids.slice(offset, offset + 30))
     galleryList.append(card360(id, 202, ids));
   atlasPage.innerHTML =

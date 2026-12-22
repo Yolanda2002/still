@@ -11,7 +11,7 @@ let guideMotion = [],
 const noMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 header.firstElementChild.insertAdjacentHTML(
   "beforeend",
-  '<button class="walkLink" onclick="openGuide()">▷ 教程</button>',
+  '<button class="walkLink" onclick="openGuide()">教程</button>',
 );
 function openGuide() {
   if (!library.length || turning || guideBook.open) return;

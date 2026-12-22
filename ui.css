@@ -1,0 +1,492 @@
+/* Application controls only. Keep notebook lettering and art independent. */
+:root {
+  --ui:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --ui-title: 600 18px/1.35 var(--ui);
+  --ui-body: 400 15px/1.6 var(--ui);
+  --ui-label: 500 14px/1.4 var(--ui);
+  --ui-note: 400 13px/1.5 var(--ui);
+  --ui-tab: 500 13px/1.4 var(--ui);
+  --ui-paper: #fcfbf9;
+  --ui-text: #342f2b;
+  --ui-sub: #70665e;
+  --ui-line: #d8d2cc;
+  --ui-on: #423b35;
+  --ui-tint: #eeeae5;
+  --ui-radius: 8px;
+  --ui-shadow: 0 10px 36px #31221820;
+}
+body,
+header,
+aside,
+#nav,
+#shelf,
+dialog {
+  font-family: var(--ui);
+  color: var(--ui-text);
+}
+body :is(button, input, textarea, select):focus-visible,
+#edition a:focus-visible {
+  outline: 2px solid #885b33;
+  outline-offset: 2px;
+}
+header,
+aside,
+#nav,
+#trayTools,
+#gallery .sticky,
+#lesson .lessonTop,
+#lesson .lessonEnd,
+dialog:not(#proof) {
+  background-color: var(--ui-paper);
+}
+#nav button,
+header button,
+#shelf #filters button,
+#shelf .darkbtn,
+#shelf .volume > div > button,
+#trayTools button,
+#bar button,
+#moreTools button,
+#tabs button,
+footer button,
+#edition a,
+dialog button:not(.cover, .chip) {
+  font-family: var(--ui);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+header #bookName,
+header strong button:first-child {
+  font: 600 15px/1.4 var(--ui);
+  letter-spacing: normal;
+}
+header .walkLink,
+header #statusText,
+#shelf .topline small,
+#shelf .volume > div span,
+#tabs .hint,
+#gallery .sticky p,
+#lessonCount,
+#edition small,
+#formactions small,
+#list.type small {
+  font: var(--ui-note);
+  color: var(--ui-sub);
+  letter-spacing: normal;
+}
+header #statusText.failed {
+  color: #933b30;
+}
+header button[title="保存"],
+#shelf .shead #fromLayout,
+#desk #topLayouts,
+#lesson #lessonGo,
+#editor #formactions .darkbtn,
+#proof #chooseSpread,
+#textForm .darkbtn,
+#edition #readFile,
+#edition #retryExport {
+  background: var(--ui-on);
+  color: white;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius);
+  box-shadow: none;
+  font: var(--ui-label);
+}
+#shelf .shead button.darkbtn,
+#shelf #volumes .volume > div > button,
+#edition a,
+#edition button:not(.exit),
+#textForm button,
+#formactions button {
+  border-radius: var(--ui-radius);
+  font: var(--ui-label);
+  box-shadow: none;
+}
+#shelf .shead button.darkbtn,
+#shelf .shead #fromLayout {
+  min-height: 44px;
+  padding: 10px 16px;
+}
+#shelf #volumes .volume > div > button {
+  font: var(--ui-tab);
+  border: 1px solid var(--ui-line);
+  background: #fff9;
+  padding: 7px 10px;
+}
+#shelf #filters button {
+  font: var(--ui-label);
+  letter-spacing: normal;
+  color: var(--ui-sub);
+}
+#shelf #filters button.on {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+#shelf #volumes .volume > div > button:hover,
+#edition #takeFile:hover,
+#edition #sendFile:hover,
+#actions button:hover {
+  background: var(--ui-tint);
+}
+#shelf .shead #fromLayout:hover,
+#desk #topLayouts:hover,
+#lesson #lessonGo:hover,
+header button[title="保存"]:hover,
+#edition #readFile:hover {
+  background: #594f47;
+}
+#nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: var(--ui-tab);
+  border-radius: var(--ui-radius);
+  color: #514a44;
+}
+#nav button svg {
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#nav button.on,
+#bar button:hover,
+#moreTools button:hover {
+  background: var(--ui-tint);
+  color: var(--ui-text);
+}
+#trayTools #title,
+#gallery .ghead h2,
+#proof .proofHead strong,
+#editor #formTitle,
+#edition h2,
+#lesson #lessonTopName,
+#lessonInfo h2,
+#folio h2,
+#textForm > b {
+  font: var(--ui-title);
+  color: var(--ui-text);
+  letter-spacing: normal;
+}
+#edition,
+#actions,
+#lesson,
+#editor,
+#folio,
+#writeDialog,
+#gallery {
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  box-shadow: var(--ui-shadow);
+}
+#edition,
+#actions,
+#writeDialog {
+  padding: 20px;
+}
+#edition p,
+#lessonInfo p,
+#writeDialog textarea,
+#meta :is(#nameIn, #catIn) {
+  font: var(--ui-body);
+}
+#writeDialog textarea,
+#meta :is(#nameIn, #catIn) {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  padding: 10px 12px;
+  cursor: text;
+  font-size: 16px;
+}
+#lessonInfo p {
+  margin: 8px 0;
+  color: #4b443f;
+}
+#lessonInfo i {
+  font: var(--ui-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-sub);
+  line-height: 24px;
+}
+#lesson #lessonTabs button,
+#gallery .ghead button,
+#gallery .ghead select,
+#tabs button,
+#moreTools button,
+#bar button,
+#bar .imageFit button,
+#trayTools #moduleHelp {
+  font: var(--ui-tab);
+  border-radius: var(--ui-radius);
+  padding: 7px 9px;
+}
+#lesson #lessonTabs button:not(.current),
+#gallery .ghead button:not(.on, :last-child) {
+  background: var(--ui-tint);
+  color: #4b443f;
+}
+#lesson #lessonTabs button.current,
+#gallery .ghead button.on,
+#tabs button.on {
+  background: var(--ui-on);
+  color: #fff;
+}
+#lesson .lessonTop button,
+#edition .exit,
+#folio h2 button,
+#gallery .ghead button:last-child,
+#trayTools #moduleHelp {
+  font: var(--ui-note);
+  color: var(--ui-sub);
+  background: transparent;
+  border: 0;
+}
+#lesson .lessonEnd button,
+#textForm button,
+#trayTools #traySize,
+#trayTools #trayX {
+  font: var(--ui-label);
+  border-radius: var(--ui-radius);
+}
+#lesson .lessonEnd {
+  gap: 8px;
+}
+#lesson #lessonTabs {
+  gap: 6px;
+}
+#lesson .lessonEnd button,
+#textForm button {
+  min-height: 40px;
+}
+#edition #editionChoices:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+#edition #editionChoices > * {
+  margin: 0;
+  grid-column: 1/-1;
+}
+#edition #editionChoices :is(a, button),
+#edition #retryExport {
+  padding: 12px;
+  text-align: center;
+}
+#edition #editionChoices #takeFile:has(+ #sendFile:not([hidden])),
+#edition #editionChoices #sendFile {
+  grid-column: auto;
+}
+#edition #editionChoices p {
+  margin-top: 8px;
+}
+#edition #editionChoices small {
+  border-top: 1px solid var(--ui-line);
+  padding-top: 12px;
+}
+#edition #retryExport {
+  width: 100%;
+}
+#edition #progressNote {
+  margin: 16px 0;
+}
+#edition #progressNote.error {
+  color: #943f30;
+}
+#actions {
+  min-width: min(320px, 92vw);
+}
+#actions button {
+  font: var(--ui-label);
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  margin: 0;
+  padding: 12px;
+}
+#actions button:last-child {
+  text-align: center;
+  border-top: 1px solid var(--ui-line);
+  margin-top: 8px;
+  border-radius: 0;
+  color: var(--ui-sub);
+}
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
+  #shelf #volumes .volume > div > button {
+    padding: 7px 6px;
+  }
+  #shelf .shead button.darkbtn,
+  #shelf .shead #fromLayout {
+    padding: 10px 4px;
+  }
+  #nav button {
+    gap: 3px;
+    padding: 4px 0;
+  }
+  #nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+  #trayTools #title {
+    font-size: 16px;
+  }
+  #lesson .lessonEnd button,
+  #lesson #lessonGo {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #bar button,
+  #bar .imageFit button {
+    padding: 6px;
+  }
+  #lesson #lessonTabs {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    padding: 8px 12px;
+    scroll-padding: 12px;
+  }
+  #lesson #lessonTabs button {
+    flex: none;
+  }
+  #lesson #lessonTabs button.current {
+    font-weight: 600;
+  }
+  header strong .walkLink {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    padding: 4px;
+    font: var(--ui-note);
+  }
+  header strong button:first-child,
+  header #bookName {
+    font-size: 14px;
+  }
+  #bookMenu {
+    font: var(--ui-tab);
+  }
+  #edition #readFile,
+  #edition #takeFile,
+  #edition #sendFile {
+    min-height: 44px;
+  }
+  #lesson #lessonTopName,
+  #lessonInfo h2 {
+    font-size: 17px;
+  }
+  #lesson .lessonEnd {
+    gap: 4px;
+  }
+}
+@media (max-width: 369px) {
+  header strong .walkLink {
+    display: none;
+  }
+  #shelf .volume > div span {
+    font-size: 12px;
+  }
+  #shelf #volumes .volume > div > button {
+    padding: 6px 4px;
+  }
+  #lesson .lessonEnd button,
+  #lesson #lessonGo {
+    padding: 7px 5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #nav button svg {
+    display: none;
+  }
+}
+
+#gallery #galleryList > button,
+#editor #formactions small,
+#editor #formTitle button,
+#editor #coverOptions button,
+#editor #tryTools button {
+  font: var(--ui-tab);
+}
+#editor #formTitle button {
+  min-height: 32px;
+}
+#editor #coverOptions button,
+#editor #tryTools button {
+  border-radius: var(--ui-radius);
+  min-height: 34px;
+}
+#editor #formactions small {
+  color: var(--ui-sub);
+}
+@media (max-width: 820px) {
+  #gallery .ghead,
+  #lesson #lessonTabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #gallery .ghead h2 {
+    grid-column: 1/5;
+    grid-row: 1;
+    margin: 0;
+  }
+  #gallery .ghead button:last-child {
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: end;
+    margin: 0;
+  }
+  #gallery .ghead button,
+  #lesson #lessonTabs button {
+    margin: 0;
+    padding: 8px 0;
+    min-height: 34px;
+  }
+  #gallery .sticky p {
+    margin: 8px 0 0;
+  }
+  #gallery .sticky {
+    padding: 8px 0 12px;
+  }
+  #editor #formTitle button {
+    padding: 4px;
+  }
+  #editor #mock {
+    top: 48px;
+  }
+  #editor #meta {
+    font: var(--ui-label);
+  }
+  #editor #formactions small {
+    font-weight: 400;
+  }
+  #editor #formactions button {
+    white-space: nowrap;
+  }
+  #lesson #lessonInfo p {
+    line-height: 1.55;
+  }
+}
+@media (max-width: 359px) {
+  #gallery .ghead {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #gallery .ghead h2 {
+    grid-column: 1/4;
+  }
+  #gallery .ghead button:last-child {
+    grid-column: 4;
+  }
+  #galleryList .thumbSpread {
+    zoom: 0.57;
+  }
+  #editor #formactions small {
+    display: none;
+  }
+}

@@ -252,7 +252,10 @@ function frames(a = null, g = 0) {
 }
 nav.insertAdjacentHTML(
   "beforeend",
-  btn('<div style="font-size:22px">▧</div>相框', "frames()"),
+  btn(
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3H21V21H3ZM7 7H17V17H7Z"/></svg>相框',
+    "frames()",
+  ),
 );
 nav.lastChild.style.order = -1;
 panel = function (n, g = 0, t = null) {

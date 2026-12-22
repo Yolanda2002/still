@@ -324,8 +324,14 @@ face = function (a) {
 };
 nav.insertAdjacentHTML(
   "beforeend",
-  btn('<div style="font-size:22px">✧</div>贴纸', "panel(5)") +
-    btn('<div style="font-size:22px">▤</div>图层', "panel(6)"),
+  btn(
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 2 12Q9 11 10 3ZM19 2V8M16 5H22"/></svg>贴纸',
+    "panel(5)",
+  ) +
+    btn(
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7L12 3L21 7L12 11ZM3 12L12 16L21 12M3 17L12 21L21 17"/></svg>图层',
+      "panel(6)",
+    ),
 );
 let stamps = [
   "assets/stickers/024.5e41cb1cbaed.webp",

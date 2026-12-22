@@ -8,15 +8,18 @@ header
 document.body.insertAdjacentHTML(
   "beforeend",
   `<dialog id="actions"><button>内页教程</button><button>本子设置</button><button>添加日期</button><button>重做</button><button>取消</button></dialog>
-<dialog id="edition"><button class="exit">关闭</button><h2>导出这本手帐</h2>
+<dialog id="edition" aria-labelledby="editionTitle"><button class="exit">关闭</button><h2 id="editionTitle">导出这本手帐</h2>
 <p id="progressNote" role="status"></p>
-<div id="editionChoices" hidden>
+<button id="retryExport" hidden>重新导出</button><div id="editionChoices" hidden>
 <a id="readFile" target="_blank" rel="noopener">预览翻页手帐</a>
-<a id="takeFile">下载 HTML</a> <button id="sendFile" hidden>分享文件</button>
-<p>HTML 保留翻页动画，用电脑浏览器打开。想在手机上直接看，可在预览中点「打印 / PDF」，再选存为 PDF。</p>
-<small>这是只读副本，含本书全部照片和文字。原稿保存在当前浏览器。</small></div></dialog>`,
+<a id="takeFile">下载翻页文件</a> <button id="sendFile" hidden>分享文件</button>
+<p>用电脑浏览器打开 HTML 文件即可翻页。要发到手机，在预览中点「打印 / PDF」，选择「存为 PDF」。</p>
+<small>分享前请检查整本内容。导出文件含全部照片和文字，只能阅读。可编辑的原稿保留在当前浏览器。</small></div></dialog>`,
 );
-bookMenu.onclick = () => actions.showModal();
+bookMenu.onclick = () => {
+  actions.children[3].disabled = !redoLog.length;
+  actions.showModal();
+};
 Array.from(actions.children).forEach(
   (b, i) =>
     (b.onclick = () => {
@@ -36,6 +39,7 @@ edition.onclose = () => {
   editionRun++;
   sendFile.onclick = null;
   if (editionURL) setTimeout(URL.revokeObjectURL.bind(URL, editionURL), 60000);
+  editionURL = null;
 };
 function readEdition() {
   const all = Array.from(document.querySelectorAll(".folioPage")),
@@ -252,13 +256,18 @@ async function makeEdition() {
     fallback,
   };
 }
-exportBook.onclick = async () => {
+exportBook.onclick = () => {
+  if (!edition.open) prepareEdition();
+};
+retryExport.onclick = prepareEdition;
+async function prepareEdition() {
   if (!ready || turning) return;
-  if (edition.open) return;
+  retryExport.hidden = true;
+  progressNote.classList.remove("error");
   const run = ++editionRun;
   editionChoices.hidden = true;
   progressNote.textContent = "正在整理封面、照片和字体…";
-  edition.showModal();
+  if (!edition.open) edition.showModal();
   try {
     const { file, fallback } = await makeEdition();
     if (run !== editionRun) return;
@@ -281,8 +290,11 @@ exportBook.onclick = async () => {
       (fallback ? "部分高清素材或字体未加载，已使用预览图或备用字体。" : "");
     editionChoices.hidden = false;
   } catch (e) {
-    if (run === editionRun)
-      progressNote.textContent = "导出未完成，请检查网络后重试。原稿仍在本机。";
+    if (run !== editionRun) return;
+    retryExport.hidden = false;
+    progressNote.classList.add("error");
+    progressNote.textContent =
+      "部分素材暂时无法读取。请检查网络后重新导出，原稿不会被修改。";
     console.error(e);
   }
-};
+}

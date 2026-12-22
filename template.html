@@ -9,6 +9,7 @@
   content="connect-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
 /><title>Still · 日光手帐</title>
 <link rel="stylesheet" href="app.css?v=1bc3c05f85" />
+<link rel="stylesheet" href="./ui.css" />
 <script defer src="src/storage.js?v=8bb20a8c59"></script>
 
 <header>
@@ -110,7 +111,7 @@
       ><button onclick="showGroup(1)">横排 30</button
       ><button onclick="showGroup(2)">竖排 30</button
       ><select id="themeFilter" onchange="showGroup(filterG)"></select
-      ><button onclick="gallery.close()">关闭 ×</button>
+      ><button onclick="gallery.close()">关闭</button>
     </div>
     <p id="guide"></p>
   </div>
@@ -188,7 +189,7 @@
 <dialog id="lesson" aria-label="手帐教程">
   <div class="lessonTop">
     <span id="lessonTopName"></span><small id="lessonCount"></small
-    ><button onclick="lesson.close()">关闭 ×</button>
+    ><button onclick="lesson.close()">关闭</button>
   </div>
   <div id="lessonTabs"></div>
   <div id="lessonBody">

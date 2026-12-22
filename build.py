@@ -18,8 +18,8 @@ def face(name, text):
     ranges = ','.join('U+%X'%cp for cp in sorted(font.getBestCmap()))
     return '@font-face{font-family:%s;src:url(%s) format("woff2");unicode-range:%s;font-display:swap}'%(name,data(buf.getvalue(),'font/woff2'),ranges)
 
-html = Path('template.html').read_text()
-css = Path('app.css').read_text()
+html = Path('template.html').read_text().replace('<link rel="stylesheet" href="./ui.css" />','')
+css = Path('app.css').read_text()+'\n'+Path('ui.css').read_text()
 pattern = r'<script defer src="([^"?]+)(?:\?[^"]+)?"></script>'
 sources = [Path(f).read_text() for f in re.findall(pattern,html)]
 html = re.sub(pattern,'',html)
