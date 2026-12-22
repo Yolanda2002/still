@@ -91,7 +91,7 @@ function guideStep(n) {
   label.id = "guideLabel";
   label.textContent = [
     "排版　→　预览　→　插入新跨页",
-    "点照片换图　·　双击文字改写",
+    "点照片换图　·　点文字改写",
     "照片　＋　纱纸　＋　胶带　＋　文字",
   ][n];
   guideStage.append(label);

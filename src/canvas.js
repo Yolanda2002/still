@@ -133,15 +133,26 @@ function render() {
     pos(e, a);
     e.append(f);
     B.append(e);
+    let tap = null;
     e.onpointerdown = (t) => {
-      if (f.isContentEditable) return;
+      tap = null;
+      if (f.isContentEditable || !t.isPrimary) return;
       t.stopPropagation();
       select(i);
       if (t.button === 2) return;
       drag = { i, e, x: t.clientX, y: t.clientY, X: a.x, Y: a.y };
       e.setPointerCapture(t.pointerId);
     };
-    e.ondblclick = () => edit(i);
+    e.onpointerup = (t) => {
+      if (drag?.e === e && !drag.go && t.button === 0 && textItem(a))
+        tap = { x: t.clientX, y: t.clientY };
+    };
+    e.onclick = () => {
+      const point = tap;
+      tap = null;
+      if (point && sel === i && !f.isContentEditable && !turning)
+        edit(i, point);
+    };
   });
   select(sel);
 }
@@ -214,7 +225,10 @@ function undo() {
   backStep(true);
 }
 desk.onpointerdown = (t) => {
-  if ([desk, B].includes(t.target)) select(-1);
+  if ([desk, B].includes(t.target)) {
+    B.querySelector(".writing")?.blur();
+    select(-1);
+  }
 };
 window.onpointermove = (t) => {
   if (!drag) return;
@@ -344,7 +358,7 @@ function panel(n, g = 0) {
     L.innerHTML =
       btn("＋ 横排文字", "writeText(false)") +
       btn("＋ 竖排文字", "writeText(true)") +
-      "<small>双击纸页上的文字即可修改</small>";
+      "<small>点击纸页上的文字即可修改</small>";
   }
   if (n == 3)
     [1, 0.65, 0.4].forEach((o, i) =>
@@ -385,8 +399,7 @@ function add(a) {
 function writeText(vert) {
   add({ ...obj("words", "写下今天的心情", 300, 200, 320, 280), vert });
   edit(sel);
-  if (!document.getElementById("writeDialog")?.open)
-    getSelection().selectAllChildren(B.children[sel].firstChild);
+  getSelection().selectAllChildren(B.children[sel].firstChild);
 }
 function arrange(arr, n) {
   let p = arr.find((a) => a.k == "photo"),

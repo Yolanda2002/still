@@ -72,6 +72,13 @@ select = function (i) {
       "-resize";
     el.append(h);
     h.onpointerdown = (e) => {
+      // Touch targeting can snap a tap on a nearby glyph to this handle.
+      if (
+        e.pointerType === "touch" &&
+        textItem(a) &&
+        el.firstChild.contains(document.elementFromPoint(e.clientX, e.clientY))
+      )
+        return;
       e.stopPropagation();
       e.preventDefault();
       press = null;

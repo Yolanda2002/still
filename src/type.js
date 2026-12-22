@@ -157,7 +157,7 @@ function openTypes(g = typeGroup, keep = false) {
       )
       .join("") +
       "<div class=hint>" +
-      (a ? "点字体应用到选中文字" : "点字体新建文字，双击即可书写") +
+      (a ? "点字体应用到选中文字" : "点字体新建文字，轻点即可书写") +
       "</div>",
   );
   L.className = "type";
@@ -216,8 +216,7 @@ function addType(n, name) {
   });
   openTypes();
   edit(sel);
-  if (!document.getElementById("writeDialog")?.open)
-    getSelection().selectAllChildren(B.children[sel].firstChild);
+  getSelection().selectAllChildren(B.children[sel].firstChild);
 }
 function setType(k, v) {
   if (!textItem(items[sel])) return;

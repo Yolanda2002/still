@@ -85,7 +85,6 @@ header button[title="保存"],
 #lesson #lessonGo,
 #editor #formactions .darkbtn,
 #proof #chooseSpread,
-#textForm .darkbtn,
 #edition #readFile,
 #edition #retryExport {
   background: var(--ui-on);
@@ -99,7 +98,6 @@ header button[title="保存"],
 #shelf #volumes .volume > div > button,
 #edition a,
 #edition button:not(.exit),
-#textForm button,
 #formactions button {
   border-radius: var(--ui-radius);
   font: var(--ui-label);
@@ -168,8 +166,7 @@ header button[title="保存"]:hover,
 #edition h2,
 #lesson #lessonTopName,
 #lessonInfo h2,
-#folio h2,
-#textForm > b {
+#folio h2 {
   font: var(--ui-title);
   color: var(--ui-text);
   letter-spacing: normal;
@@ -179,24 +176,20 @@ header button[title="保存"]:hover,
 #lesson,
 #editor,
 #folio,
-#writeDialog,
 #gallery {
   border: 1px solid var(--ui-line);
   border-radius: 14px;
   box-shadow: var(--ui-shadow);
 }
 #edition,
-#actions,
-#writeDialog {
+#actions {
   padding: 20px;
 }
 #edition p,
 #lessonInfo p,
-#writeDialog textarea,
 #meta :is(#nameIn, #catIn) {
   font: var(--ui-body);
 }
-#writeDialog textarea,
 #meta :is(#nameIn, #catIn) {
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius);
@@ -248,7 +241,6 @@ header button[title="保存"]:hover,
   border: 0;
 }
 #lesson .lessonEnd button,
-#textForm button,
 #trayTools #traySize,
 #trayTools #trayX {
   font: var(--ui-label);
@@ -260,8 +252,7 @@ header button[title="保存"]:hover,
 #lesson #lessonTabs {
   gap: 6px;
 }
-#lesson .lessonEnd button,
-#textForm button {
+#lesson .lessonEnd button {
   min-height: 40px;
 }
 #edition #editionChoices:not([hidden]) {
@@ -742,8 +733,7 @@ header > span .penMark {
 #edition h2,
 #lesson #lessonTopName,
 #lessonInfo h2,
-#folio h2,
-#textForm > b {
+#folio h2 {
   font: var(--ui-title);
   letter-spacing: normal;
   color: #3f3229;
@@ -826,8 +816,7 @@ header > span .penMark {
 }
 #lesson .lessonEnd button,
 #lesson #lessonGo,
-#editor #formactions button,
-#textForm button {
+#editor #formactions button {
   font: var(--ui-label);
 }
 #lessonInfo i {
@@ -1329,7 +1318,6 @@ header #bookMenu svg.penMark {
   #edition h2,
   #folio h2,
   #editor #formTitle,
-  #textForm > b,
   #lessonInfo h2 {
     font-size: 17px;
   }
@@ -1348,4 +1336,36 @@ header #bookMenu svg.penMark {
 }
 #bar .imageFit button[hidden] {
   display: none;
+}
+
+#book .item > :is(.words, .script, .label) {
+  cursor: text;
+}
+#book .item:has(> .writing) {
+  z-index: 5;
+  outline: none;
+  touch-action: auto;
+}
+#book .item > .writing:is([contenteditable]) {
+  background: transparent;
+  outline: 1.5px dashed #a47855;
+  outline-offset: 4px;
+  caret-color: #87491d;
+  -webkit-user-select: text;
+}
+#book .item:has(> .writing) :is(.knob, .handle) {
+  display: none;
+}
+#desk:has(.editingBar) .edge {
+  visibility: hidden;
+}
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
+  #desk:has(.editingBar) :is(footer, .turnView, #topLayouts) {
+    visibility: hidden;
+  }
+  #desk #bar.editingBar button {
+    min-width: 60px;
+    min-height: 34px;
+    font-size: 14px;
+  }
 }

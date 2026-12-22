@@ -12,8 +12,7 @@ function writeOnPage() {
   add(a);
   openTypes(2);
   edit(sel);
-  if (!document.getElementById("writeDialog")?.open)
-    getSelection().selectAllChildren(B.children[sel].firstChild);
+  getSelection().selectAllChildren(B.children[sel].firstChild);
 }
 function endBlank() {
   return !items.length && page == pages.length - 1;

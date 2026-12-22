@@ -225,36 +225,71 @@ openTypes = function (...args) {
   });
   tabs.insertBefore(el, tabs.querySelector(".hint"));
 };
-edit = function (i) {
+function placeCaret(f, point) {
+  const selection = getSelection();
+  let range;
+  if (point) {
+    const { x, y } = point;
+    const hit = document.caretPositionFromPoint?.(x, y);
+    if (hit && f.contains(hit.offsetNode)) {
+      range = document.createRange();
+      range.setStart(hit.offsetNode, hit.offset);
+    } else range = document.caretRangeFromPoint?.(x, y);
+  }
+  if (!range || !f.contains(range.startContainer)) {
+    range = document.createRange();
+    range.selectNodeContents(f);
+    range.collapse(false);
+  }
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+edit = function (i, point) {
   let a = items[i];
   if (!textItem(a)) return;
   let f = B.children[i]?.firstChild;
   if (!f || f.isContentEditable) return;
-  let original = a.v,
+  let original = { ...a },
     before = snapshot(),
     aborted = false;
-  f.contentEditable = "plaintext-only";
+  try {
+    f.contentEditable = "plaintext-only";
+  } catch {
+    f.contentEditable = "true";
+  }
   if (!f.isContentEditable) f.contentEditable = "true";
+  f.setAttribute("role", "textbox");
+  f.setAttribute("aria-label", "手帐文字");
+  f.setAttribute("aria-multiline", "true");
   f.spellcheck = false;
   f.classList.add("writing");
   f.focus({ preventScroll: true });
-  let rr = document.createRange();
-  rr.selectNodeContents(f);
-  rr.collapse(false);
-  let rs = getSelection();
-  rs.removeAllRanges();
-  rs.addRange(rr);
+  placeCaret(f, point);
+  const restoreView = focusWriting(f);
+  const controlsBeforeEdit = [...bar.childNodes];
   bar.classList.add("editingBar");
   bar.innerHTML =
-    "<small>回车换行 · Esc 取消</small><button>取消</button><button class=done>完成</button>";
+    (phone.matches ? "" : "<small>回车换行 · Esc 取消</small>") +
+    "<button>取消</button><button class=done>完成</button>";
+  bar.scrollLeft = 0;
   let close = (undoIt) => {
     aborted = undoIt;
     f.blur();
   };
   bar.querySelectorAll("button").forEach((b, j) => {
-    b.onmousedown = (e) => e.preventDefault();
+    b.onpointerdown = b.onmousedown = (e) => e.preventDefault();
     b.onclick = () => close(j === 0);
   });
+  f.onpaste = (e) => {
+    if (f.contentEditable === "plaintext-only" || !e.clipboardData) return;
+    e.preventDefault();
+    document.execCommand(
+      "insertText",
+      false,
+      e.clipboardData.getData("text/plain"),
+    );
+  };
   f.oninput = () => {
     a.v = f.innerText.replace(/\r/g, "");
     styleType(f, a);
@@ -274,21 +309,37 @@ edit = function (i) {
     }
   };
   f.onblur = () => {
-    f.onblur = null;
+    f.onblur = f.onkeydown = f.oninput = f.onpaste = null;
+    restoreView();
+    for (const attr of ["role", "aria-label", "aria-multiline"])
+      f.removeAttribute(attr);
     f.contentEditable = "false";
     f.classList.remove("writing");
     bar.classList.remove("editingBar");
     if (aborted) {
-      a.v = original;
-      f.textContent = original;
-    } else if (a.v !== original) {
+      a.v = original.v;
+      f.textContent = original.v;
+    }
+    if (a.v === original.v) {
+      a.fitNote = original.fitNote;
+      styleType(f, a);
+      fitSmall(f, a);
+    } else {
       stack.push(before);
       if (stack.length > 80) stack.shift();
       redoLog = [];
     }
     if (items[i] === a) {
       save();
-      if (sel === i && B.children[i]?.firstChild === f) select(i);
+      // Preserve the font panel so a tap on a font or size field survives blur.
+      if (sel === i && B.children[i]?.firstChild === f) {
+        bar.replaceChildren(...controlsBeforeEdit);
+        bar.scrollLeft = 0;
+        if (aborted && mode === 2)
+          L.querySelectorAll("span").forEach(
+            (l) => (l.textContent = previewText(a)),
+          );
+      }
     }
   };
 };

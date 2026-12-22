@@ -92,31 +92,11 @@ let phone = matchMedia(
       bar.scrollLeft = 0;
     }
   };
-  const desktopEdit = edit;
-  edit = function (i) {
-    if (!phone.matches) return desktopEdit(i);
-    let a = items[i];
-    if (!textItem(a) || writeDialog.open) return;
-    mobileText.value = a.v;
-    writeDialog.showModal();
-    mobileText.focus();
-    mobileText.select();
-    textForm.onsubmit = (e) => {
-      e.preventDefault();
-      writeDialog.close();
-      change(() => {
-        a.v = mobileText.value;
-      });
-    };
-  };
   const moAdd = add;
   add = function (a) {
     moAdd(a);
     tray(false);
   };
-  B.addEventListener("dblclick", (e) => {
-    if (phone.matches) e.preventDefault();
-  });
   const moLaunch = launchG;
   launchG = function (...args) {
     moLaunch(...args);
