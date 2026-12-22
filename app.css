@@ -2944,9 +2944,7 @@ header .walkLink,
     font-size: 11px;
     padding: 7px;
   }
-  #desk:has(#bar:not([hidden])) .turnView {
-    display: none;
-  }
+
   #bar {
     top: 5px;
     border-radius: 12px;

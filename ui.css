@@ -1360,7 +1360,21 @@ header #bookMenu svg.penMark {
   visibility: hidden;
 }
 @media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
-  #desk:has(.editingBar) :is(footer, .turnView, #topLayouts) {
+  #desk #viewTurn {
+    width: 104px;
+    height: 37px;
+    top: 5px;
+    padding-inline: 5px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  #desk #bar {
+    max-width: calc(100% - 128px);
+    left: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #desk:has(.editingBar) :is(footer, #topLayouts) {
     visibility: hidden;
   }
   #desk #bar.editingBar button {

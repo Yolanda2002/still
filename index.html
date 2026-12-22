@@ -2958,9 +2958,7 @@ header .walkLink,
     font-size: 11px;
     padding: 7px;
   }
-  #desk:has(#bar:not([hidden])) .turnView {
-    display: none;
-  }
+
   #bar {
     top: 5px;
     border-radius: 12px;
@@ -5316,7 +5314,21 @@ header #bookMenu svg.penMark {
   visibility: hidden;
 }
 @media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
-  #desk:has(.editingBar) :is(footer, .turnView, #topLayouts) {
+  #desk #viewTurn {
+    width: 104px;
+    height: 37px;
+    top: 5px;
+    padding-inline: 5px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  #desk #bar {
+    max-width: calc(100% - 128px);
+    left: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #desk:has(.editingBar) :is(footer, #topLayouts) {
     visibility: hidden;
   }
   #desk #bar.editingBar button {
@@ -10164,13 +10176,19 @@ fit = function () {
   pct.textContent = Math.round(z * 100) + "%";
 };
 onresize = fit;
+// Keep the caret and soft keyboard active when turning the entire journal.
+viewTurn.onpointerdown = viewTurn.onmousedown = (event) => {
+  if (B.querySelector(".writing")) event.preventDefault();
+};
 function turnDesk() {
   if (turning) return;
   view90 = !view90;
   desk.classList.toggle("rotated", view90);
   inkButton(viewTurn, "rotate", view90 ? "转回原位" : "转本 90°");
   fit();
-  if (sel >= 0) select(sel);
+  const writing = B.querySelector(".writing");
+  if (writing) writing.dispatchEvent(new Event("journalturn"));
+  else if (sel >= 0) select(sel);
 }
 const save360Open = openVolume;
 openVolume = function (m) {
@@ -12297,6 +12315,11 @@ function focusWriting(f) {
     dy += Math.max(0, top - r.top) + Math.min(0, bottom - r.bottom);
     B.style.translate = dx + "px " + dy + "px";
   }
+  function recenter() {
+    first = true;
+    schedule();
+  }
+  f.addEventListener("journalturn", recenter);
   const observer = new ResizeObserver(schedule);
   observer.observe(desk);
   document.addEventListener("selectionchange", schedule);
@@ -12307,6 +12330,7 @@ function focusWriting(f) {
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
+    f.removeEventListener("journalturn", recenter);
     document.removeEventListener("selectionchange", schedule);
     viewport?.removeEventListener("resize", schedule);
     viewport?.removeEventListener("scroll", schedule);

@@ -17,13 +17,19 @@ fit = function () {
   pct.textContent = Math.round(z * 100) + "%";
 };
 onresize = fit;
+// Keep the caret and soft keyboard active when turning the entire journal.
+viewTurn.onpointerdown = viewTurn.onmousedown = (event) => {
+  if (B.querySelector(".writing")) event.preventDefault();
+};
 function turnDesk() {
   if (turning) return;
   view90 = !view90;
   desk.classList.toggle("rotated", view90);
   inkButton(viewTurn, "rotate", view90 ? "转回原位" : "转本 90°");
   fit();
-  if (sel >= 0) select(sel);
+  const writing = B.querySelector(".writing");
+  if (writing) writing.dispatchEvent(new Event("journalturn"));
+  else if (sel >= 0) select(sel);
 }
 const save360Open = openVolume;
 openVolume = function (m) {

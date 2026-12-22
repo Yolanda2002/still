@@ -61,6 +61,11 @@ function focusWriting(f) {
     dy += Math.max(0, top - r.top) + Math.min(0, bottom - r.bottom);
     B.style.translate = dx + "px " + dy + "px";
   }
+  function recenter() {
+    first = true;
+    schedule();
+  }
+  f.addEventListener("journalturn", recenter);
   const observer = new ResizeObserver(schedule);
   observer.observe(desk);
   document.addEventListener("selectionchange", schedule);
@@ -71,6 +76,7 @@ function focusWriting(f) {
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
+    f.removeEventListener("journalturn", recenter);
     document.removeEventListener("selectionchange", schedule);
     viewport?.removeEventListener("resize", schedule);
     viewport?.removeEventListener("scroll", schedule);
