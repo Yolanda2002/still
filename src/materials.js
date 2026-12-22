@@ -1,8 +1,7 @@
 const specs = [],
   basePanel = panel,
   baseFace = face,
-  baseSelect = select,
-  baseSwap = swap;
+  baseSelect = select;
 let slot = 0,
   frameTarget = null,
   frameGroup = 0;
@@ -229,6 +228,7 @@ function frames(a = null, g = 0) {
     (a ? "保留原图，切回多格可找回余下照片。" : "选框后，点任意一格换照片。") +
     "</div>";
   tabs.children[g].className = "on";
+  materialStatus();
   eachFrame(g, (d, i) => {
     let b = document.createElement("button"),
       f = face(setDesign(i, a)),
@@ -238,14 +238,8 @@ function frames(a = null, g = 0) {
     b.dataset.frame = i;
     b.append(f, d.name);
     b.onclick = () => {
-      slot = 0;
-      if (a && items.includes(a)) {
-        change(() => {
-          sel = items.indexOf(a);
-          Object.assign(a, setDesign(i, a));
-        });
-      } else add(setDesign(i));
-      choose();
+      if (a) chooseFrameDesign(a, i);
+      else placeMaterial(setDesign(i));
     };
     L.append(b);
   });
@@ -260,8 +254,10 @@ nav.insertAdjacentHTML(
 nav.lastChild.style.order = -1;
 panel = function (n, g = 0, t = null) {
   if (n == 7) return frames();
+  if (n === 1) t = isFrame(items[sel]) ? items[sel] : null;
   frameTarget = null;
   basePanel(n, g, t);
+  if ([0, 1, 3, 5, 7].includes(n)) materialStatus();
   if (n == 1 && t) {
     let count = specs[design(t)]?.boxes.length || 1;
     $("title").textContent = "替换照片 · " + (slot + 1) + " / " + count;
@@ -277,6 +273,21 @@ panel = function (n, g = 0, t = null) {
     markSlot();
   }
 };
+function materialStatus() {
+  const active = items[sel] && !textItem(items[sel]);
+  let exit = tabs.querySelector(".addSeparately");
+  if (active && !(mode === 1 && target)) {
+    if (!exit) {
+      exit = document.createElement("button");
+      exit.className = "addSeparately";
+      exit.textContent = "替换中 · 另加";
+      exit.onclick = () => select(-1);
+      tabs.append(exit);
+    }
+  } else exit?.remove();
+  if (mode === 1 && L.firstChild)
+    L.firstChild.textContent = active ? "从本机替换" : "＋ 导入照片";
+}
 function markSlot() {
   B.querySelectorAll(".activeSlot").forEach((e) =>
     e.classList.remove("activeSlot"),
@@ -291,53 +302,22 @@ function pickSlot(j) {
   slot = j;
   panel(1, 0, items[sel]);
 }
-function fillFrame(v) {
-  let a = target;
-  if (!a || !items.includes(a)) return;
-  change(() => {
-    sel = items.indexOf(a);
-    a.slots = [...values(a)];
-    a.slots[slot] = v;
-    if (a.k == "photo" && slot == 0) a.v = v;
-    if (a.crop) delete a.crop[slot];
-  });
-  let count = specs[design(a)]?.boxes.length || 1;
-  if (count > 1) {
-    slot = (slot + 1) % count;
-    panel(1, 0, a);
-  } else panel(1);
-}
-swap = function (v) {
-  if (target) fillFrame(v);
-  else baseSwap(v);
-};
 select = function (i) {
-  if (i != sel || (target && target != items[i])) {
-    slot = 0;
-    if (target || frameTarget) {
-      target = frameTarget = null;
-      if (mode == 1 || mode == 7) panel(mode);
-    }
-  }
+  if (i !== sel) slot = 0;
   baseSelect(i);
+  const selectedFrame = isFrame(items[i]) ? items[i] : null;
+  if (mode === 1 && target !== selectedFrame) panel(1, 0, selectedFrame);
+  if (mode === 7 && frameTarget !== selectedFrame)
+    frames(selectedFrame, frameGroup);
+  if ([0, 1, 3, 5, 7].includes(mode)) materialStatus();
   let a = items[i];
   if (!isFrame(a)) return;
   bar.insertAdjacentHTML(
     "afterbegin",
     btn("换框", "frames(items[sel])") +
-      (a.k == "film" ? btn("换图", "choose()") : "") +
-      (design(a) >= 0 ? btn("取景", "cropSlot()") : ""),
+      (a.k == "film" ? btn("换图", "choose()") : ""),
   );
 };
-function cropSlot() {
-  change((a) => {
-    a.crop ??= {};
-    let opts = ["50% 50%", "0% 0%", "100% 100%", "25% 25%", "75% 75%"];
-    a.crop[slot] =
-      opts[(opts.indexOf(a.crop[slot] || opts[0]) + 1) % opts.length];
-  });
-  markSlot();
-}
 let press = null;
 B.addEventListener(
   "pointerdown",

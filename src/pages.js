@@ -239,17 +239,6 @@ onkeydown = (e) => {
 function choose() {
   panel(1, 0, items[sel]);
 }
-function swap(v) {
-  if (target && items.includes(target)) {
-    let a = target;
-    change(() => {
-      a.v = v;
-      delete a.ratio;
-      sel = items.indexOf(a);
-    });
-    panel(1);
-  } else add(obj("photo", v, 100, 120, 320, 320));
-}
 function layers() {
   L.replaceChildren();
   items.forEach((a, i) => {
@@ -545,7 +534,7 @@ panel = function (n, g = 0, t = null) {
       f = face(a);
     f.style.height = h + "px";
     b.append(f);
-    b.onclick = fn || (() => add(a));
+    b.onclick = fn || (() => placeMaterial(a));
     L.append(b);
   }
   if (n == 5) {
@@ -555,8 +544,8 @@ panel = function (n, g = 0, t = null) {
   }
   if (n == 1) {
     L.className = "two";
-    L.innerHTML = btn(t ? "从本机替换" : "＋ 导入照片", "upload(!!target)");
-    if (t) tabs.innerHTML = btn("取消换图", "panel(1)");
+    L.innerHTML = btn(t ? "从本机替换" : "＋ 导入照片", "upload()");
+    if (t) tabs.innerHTML = btn("＋ 另加", "select(-1);panel(1)");
     tabs.innerHTML += ["实拍", "生成图"]
       .map((v, i) => btn(v, "panel(1," + i + ",target)"))
       .join("");

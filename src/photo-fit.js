@@ -60,7 +60,22 @@ face = function (a) {
   let d = design(a),
     nodes = d < 0 ? [f] : [...f.querySelectorAll("i")];
   nodes.forEach((el, j) => {
-    if (!isWhole(a, j)) return;
+    if (!isWhole(a, j)) {
+      const factor = a.cropZoom?.[j] || 1;
+      if (factor > 1) {
+        const box = specs[d]?.boxes[j];
+        const aspect = box
+          ? (a.w * box[2]) / (a.h * box[3])
+          : (a.w - 18) / (a.h - 18);
+        el.style.backgroundSize =
+          ratioOf(a, j) > aspect
+            ? "auto " + factor * 100 + "%"
+            : factor * 100 + "% auto";
+        el.style.backgroundRepeat = "no-repeat";
+      }
+      el.style.backgroundPosition = a.crop?.[j] || "50% 50%";
+      return;
+    }
     el.style.backgroundSize = "contain";
     el.style.backgroundRepeat = "no-repeat";
     el.style.backgroundPosition = "center";
@@ -85,6 +100,7 @@ setDesign = function (i, a) {
   b.fitDefault = "contain";
   b.fitModes = [];
   b.crop = [];
+  b.cropZoom = {};
   b.scaleRef = null;
   b.originalLong =
     design(a) == 9 || design(a) < 0
@@ -97,7 +113,7 @@ setDesign = function (i, a) {
 async function chooseFrameDesign(a, i) {
   if (!a || !items.includes(a)) return;
   let q = await ensureRatio(a, 0);
-  if (!items.includes(a)) return;
+  if (items[sel] !== a) return;
   change(() => {
     sel = items.indexOf(a);
     slot = 0;
@@ -117,6 +133,7 @@ async function chooseFrameDesign(a, i) {
   if (mode === 7) frames(a, frameGroup);
 }
 frames = function (a = null, g = 0) {
+  a = isFrame(items[sel]) ? items[sel] : null;
   nativeFrames(a, g);
   if (!a) return;
   tabs.querySelector(".hint").textContent =
@@ -144,9 +161,13 @@ function applyFit(mode) {
   let a = items[sel];
   if (!isFrame(a)) return;
   let j = slot;
+  cropFocus = mode === "cover" ? a : null;
   change(() => {
     a.fitModes = { ...a.fitModes, [j]: mode };
-    if (mode === "contain" && a.crop) delete a.crop[j];
+    if (mode === "contain") {
+      if (a.crop) delete a.crop[j];
+      if (a.cropZoom) delete a.cropZoom[j];
+    }
   });
   markSlot();
 }
@@ -158,10 +179,24 @@ function refreshFit() {
   let whole = isWhole(a, slot);
   group.children[0].classList.toggle("selectedFit", whole);
   group.children[1].classList.toggle("selectedFit", !whole);
-  let crop = moreTools.querySelector('button[onclick="cropSlot()"]');
-  if (crop) crop.hidden = whole;
+  let crop = group.querySelector(".cropToggle");
+  if (whole) cropFocus = null;
+  crop.hidden = whole;
+  group.querySelectorAll(".cropScale").forEach((button, i) => {
+    button.hidden = cropFocus !== a;
+    const factor = a.cropZoom?.[slot] || 1;
+    button.disabled = i === 0 ? factor <= 1 : factor >= 3;
+  });
+  crop.textContent = cropFocus === a ? "完成取景" : "取景";
+  crop.setAttribute("aria-pressed", String(cropFocus === a));
+  B.classList.toggle("cropping", !whole && cropFocus === a);
+  if (!whole) ensureRatio(a, slot);
 }
+let cropFocus = null;
 select = function (i) {
+  if (items[i] !== cropFocus || !isFrame(items[i]) || isWhole(items[i], slot))
+    cropFocus = null;
+  B.classList.remove("cropping");
   nativePick(i);
   let a = items[i];
   if (!isFrame(a)) return;
@@ -175,8 +210,43 @@ select = function (i) {
   const extra = document.createElement("div");
   extra.className = "photoActions";
   extra.append(group.children[2]);
-  const crop = bar.querySelector('button[onclick="cropSlot()"]');
-  if (crop) extra.append(crop);
+  const crop = document.createElement("button");
+  crop.className = "cropToggle";
+  crop.title = "拖动照片调整框内位置";
+  crop.onclick = () => {
+    cropFocus = cropFocus === a ? null : a;
+    refreshFit();
+  };
+  for (const step of [-1, 1]) {
+    const button = document.createElement("button");
+    button.className = "cropScale";
+    button.textContent = step < 0 ? "−" : "＋";
+    button.title = step < 0 ? "缩小框内照片" : "放大框内照片";
+    button.setAttribute("aria-label", button.title);
+    button.onclick = async () => {
+      const j = slot,
+        v = values(a)[j],
+        q = await ensureRatio(a, j);
+      if (
+        !q ||
+        a !== items[sel] ||
+        cropFocus !== a ||
+        slot !== j ||
+        values(a)[j] !== v
+      )
+        return;
+      change(() => {
+        a.ratios = { ...a.ratios, [j]: q };
+        a.cropZoom = {
+          ...a.cropZoom,
+          [j]: Math.min(3, Math.max(1, (a.cropZoom?.[j] || 1) + step * 0.25)),
+        };
+      });
+      markSlot();
+    };
+    group.append(button);
+  }
+  group.append(crop);
   moreTools.prepend(extra);
   bar.prepend(group);
   refreshFit();
@@ -187,18 +257,20 @@ markSlot = function () {
   originalMark();
   refreshFit();
 };
-const oldSwapPhoto = swap;
-swap = function (v) {
+function swap(v) {
+  target = isFrame(items[sel]) ? items[sel] : null;
   if (!target) {
     let a = { ...obj("photo", v, 100, 120, 320, 320), fitDefault: "contain" };
+    if (items[sel] && !textItem(items[sel])) return placeMaterial(a);
     add(a);
     let placed = items[sel];
+    const before = JSON.stringify(placed);
     if (placed)
       ensureRatio(placed, 0).then((q) => {
         if (
           q &&
           items.includes(placed) &&
-          placed.v === v &&
+          JSON.stringify(placed) === before &&
           design(placed) < 0
         ) {
           placed.originalLong = 320;
@@ -209,13 +281,12 @@ swap = function (v) {
       });
     return;
   }
-  oldSwapPhoto(v);
-};
-fillFrame = function (v, q = 0) {
+  fillFrame(v);
+}
+function fillFrame(v, q = 0) {
   let a = target;
   if (!a || !items.includes(a)) return;
-  let j = slot,
-    count = specs[design(a)]?.boxes.length || 1;
+  let j = slot;
   change(() => {
     sel = items.indexOf(a);
     a.slots = [...values(a)];
@@ -224,26 +295,96 @@ fillFrame = function (v, q = 0) {
     a.ratios = { ...a.ratios, [j]: q };
     if (j === 0) a.ratio = q;
     if (a.crop) delete a.crop[j];
-    a.fitModes = { ...a.fitModes, [j]: "contain" };
-    if (q && [9, -1].includes(design(a))) restoreShape(a, q, design(a) < 0);
+    if (a.cropZoom) delete a.cropZoom[j];
+    a.fitModes = { ...a.fitModes, [j]: a.fitModes?.[j] || "contain" };
   });
-  if (!q && [9, -1].includes(design(a)))
-    ensureRatio(a, j).then((r) => {
-      if (
-        r &&
-        items.includes(a) &&
-        values(a)[j] === v &&
-        [9, -1].includes(design(a))
-      ) {
-        restoreShape(a, r, design(a) < 0);
-        render();
-        save();
-      }
-    });
-  if (count > 1) {
-    slot = (j + 1) % count;
-    panel(1, 0, a);
-  } else panel(1);
-};
+  markSlot();
+}
 innerLesson[3][4] =
-  "点「换框」保留整张照片。「铺满」会裁掉超出的部分，在「•••」里可取景或选「原片无框」恢复比例。";
+  "点「铺满」后拖动照片取景，用 ＋ / − 调整框内大小，点「完成取景」再移动相框。选中同一格可连续换图，点空白处再选素材可新增。";
+
+// Only palette picks replace artwork. Paste, duplicate and explicit add stay additive.
+function placeMaterial(next) {
+  const a = items[sel];
+  if (!a || textItem(a)) return add(next);
+  change(() => {
+    const { x, y, w, h, r, o } = a;
+    items[sel] = { ...next, x, y, w, h, r, o: next.k === "paper" ? next.o : o };
+    slot = 0;
+  });
+}
+
+// Preview the crop in the DOM. Only commit one undo step on release.
+B.addEventListener(
+  "pointerdown",
+  (e) => {
+    const a = items[sel],
+      item = B.children[sel];
+    if (
+      !a ||
+      a !== cropFocus ||
+      !e.isPrimary ||
+      e.button !== 0 ||
+      !item?.contains(e.target)
+    )
+      return;
+    const el = e.target.closest("[data-slot],.photo");
+    if (!el) return;
+    const j = Number(el.dataset.slot || 0);
+    if (j !== slot || isWhole(a, j)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    press = null;
+    el.setPointerCapture(e.pointerId);
+    const start = el.style.backgroundPosition;
+    const [px, py] = (a.crop?.[j] || "50% 50%").split(" ").map(parseFloat);
+    const angle = ((a.r + (view90 ? 90 : 0)) * Math.PI) / 180;
+    const c = Math.cos(angle) / s,
+      d = Math.sin(angle) / s;
+    const factor = a.cropZoom?.[j] || 1;
+    const w = el.clientWidth,
+      h = el.clientHeight;
+    let ratio = ratioOf(a, j),
+      moved = false;
+    if (!ratio) ensureRatio(a, j).then((q) => (ratio = q));
+    const offset = (v, delta, extra) =>
+      extra < 1 ? v : Math.min(100, Math.max(0, v - (100 * delta) / extra));
+    function move(t) {
+      if (t.pointerId !== e.pointerId || !ratio) return;
+      const dx = t.clientX - e.clientX,
+        dy = t.clientY - e.clientY;
+      if (!moved && Math.hypot(dx, dy) < 3) return;
+      moved = true;
+      el.style.backgroundPosition =
+        offset(px, dx * c + dy * d, Math.max(w, h * ratio) * factor - w) +
+        "% " +
+        offset(py, dy * c - dx * d, Math.max(h, w / ratio) * factor - h) +
+        "%";
+    }
+    function end(t) {
+      if (t.pointerId !== e.pointerId) return;
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
+        el.removeEventListener(ev, end);
+      el.removeEventListener("pointermove", move);
+      const pos = el.style.backgroundPosition;
+      if (
+        t.type !== "pointerup" ||
+        !moved ||
+        a !== items[sel] ||
+        !el.isConnected
+      ) {
+        el.style.backgroundPosition = start;
+        return;
+      }
+      if (start !== pos)
+        change(() => {
+          a.crop = { ...a.crop, [j]: pos };
+        });
+      markSlot();
+    }
+    el.addEventListener("pointermove", move);
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
+      el.addEventListener(ev, end);
+  },
+  true,
+);

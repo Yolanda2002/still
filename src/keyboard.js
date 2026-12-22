@@ -257,6 +257,7 @@ edit = function (i) {
   });
   f.oninput = () => {
     a.v = f.innerText.replace(/\r/g, "");
+    styleType(f, a);
     a.fitNote = false;
     save();
     if (mode == 2)

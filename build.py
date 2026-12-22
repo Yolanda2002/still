@@ -7,6 +7,7 @@ from PIL import Image
 def data(content, mime):
     return 'data:'+mime+';base64,'+base64.b64encode(content).decode()
 
+preview_chars = {}
 def face(name, text):
     font = subset.load_font(next(Path('assets/fonts').glob(name+'.*.woff2')), subset.Options())
     keep = subset.Subsetter()
@@ -15,6 +16,9 @@ def face(name, text):
     buf = io.BytesIO()
     font.flavor = 'woff2'
     font.save(buf)
+    if name in ('LongCang','MaShanZheng'):
+        preview_chars[name] = ''.join(map(chr,font.getBestCmap()))
+        name += 'Preview'
     ranges = ','.join('U+%X'%cp for cp in sorted(font.getBestCmap()))
     return '@font-face{font-family:%s;src:url(%s) format("woff2");unicode-range:%s;font-display:swap}'%(name,data(buf.getvalue(),'font/woff2'),ranges)
 
@@ -49,7 +53,7 @@ html=html.replace('</title>', '</title><link rel="icon" href="data:,">'+intro)
 html=re.sub(r'<link rel="stylesheet"[^>]*>',lambda _: '<style>'+css+'</style>',html)
 def bootstrap(code):
     return '<script>'+code.replace('</script>',r'<\/script>')+'</script>\n'
-html+=bootstrap('const previewAssets='+json.dumps(previews)+';')
+html+=bootstrap('const previewChars='+json.dumps(preview_chars)+';const previewAssets='+json.dumps(previews)+';')
 for source in sources:
     source=re.sub(r'"assets/[^"]+[.]webp"',lambda m:'previewAssets['+m[0]+']' if m[0][1:-1] in previews else m[0],source)
     html+=bootstrap(source)

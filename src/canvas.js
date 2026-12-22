@@ -296,7 +296,7 @@ function panel(n, g = 0) {
     f.style.height = h + "px";
     b.append(f);
     if (label) b.insertAdjacentHTML("beforeend", "<span>" + label + "</span>");
-    b.onclick = cb || (() => add(a));
+    b.onclick = cb || (() => placeMaterial(a));
     L.append(b);
   }
   if (!n) {
@@ -424,12 +424,14 @@ function layout(n) {
     sel = -1;
   });
 }
-let replace = false;
-function upload(r) {
-  replace = r;
+function upload() {
+  file.multiple = !items[sel] || textItem(items[sel]);
   file.click();
 }
 file.onchange = async () => {
+  const original = items[sel],
+    originalSlot = slot,
+    originalPage = items;
   let result = [];
   for (let f of file.files) {
     let im = new Image();
@@ -446,41 +448,47 @@ file.onchange = async () => {
       ratio: im.naturalWidth / im.naturalHeight,
     });
   }
-  if (replace && target) {
-    for (let r of result) {
-      if (!target) break;
+  file.value = "";
+  if (
+    !result.length ||
+    originalPage !== items ||
+    original !== items[sel] ||
+    originalSlot !== slot
+  )
+    return;
+  if (original && !textItem(original)) {
+    const r = result[0];
+    if (isFrame(original)) {
+      target = original;
       fillFrame(r.v, r.ratio);
-    }
-    file.value = "";
+    } else
+      placeMaterial({
+        ...obj("photo", r.v, 100, 120, 320, 320),
+        ...r,
+        fitDefault: "contain",
+      });
     return;
   }
   change(() => {
     result.forEach((r, i) => {
-      let p = replace && !i ? items[sel] : null;
-      if (p) {
-        Object.assign(p, r);
-        target = null;
-      } else {
-        let w = Math.min(320, 340 * r.ratio);
-        items.push({
-          ...obj(
-            "photo",
-            r.v,
-            70 + (i % 3) * 125,
-            120 + (i % 4) * 60,
-            w + 18,
-            w / r.ratio + 18,
-            i % 2 ? 5 : -3,
-          ),
-          fitDefault: "contain",
-          originalLong: Math.max(w, w / r.ratio),
-          ...r,
-        });
-      }
+      let w = Math.min(320, 340 * r.ratio);
+      items.push({
+        ...obj(
+          "photo",
+          r.v,
+          70 + (i % 3) * 125,
+          120 + (i % 4) * 60,
+          w + 18,
+          w / r.ratio + 18,
+          i % 2 ? 5 : -3,
+        ),
+        fitDefault: "contain",
+        originalLong: Math.max(w, w / r.ratio),
+        ...r,
+      });
     });
-    sel = -1;
+    sel = result.length === 1 ? items.length - 1 : -1;
   });
-  file.value = "";
   panel(1);
 };
 function save() {}

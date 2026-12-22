@@ -1339,3 +1339,13 @@ header #bookMenu svg.penMark {
     font-size: 16px;
   }
 }
+#book.cropping .chosen :is(.photo, i[data-slot]) {
+  cursor: move;
+}
+#bar .imageFit .cropToggle[aria-pressed="true"] {
+  color: #fff;
+  background: #584b40;
+}
+#bar .imageFit button[hidden] {
+  display: none;
+}

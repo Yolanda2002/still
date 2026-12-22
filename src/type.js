@@ -92,13 +92,23 @@ function currentFont(a) {
         : "Kaiti SC")
   );
 }
+// Use the embedded subset only when it can render the entire text block.
+function blockFont(name, text) {
+  const chars = typeof previewChars !== "undefined" && previewChars[name];
+  return chars &&
+    Array.from(text).every((c) => /\s/.test(c) || chars.includes(c))
+    ? name + "Preview"
+    : name;
+}
 function styleType(f, a) {
   f.style.fontFamily =
     '"' +
-    currentFont(a) +
+    blockFont(currentFont(a), a.v) +
     '", ' +
     (a.k == "script" || currentFont(a) == "Snell Roundhand" ? "Allura, " : "") +
-    '"Kaiti SC", LongCang, serif';
+    '"Kaiti SC", ' +
+    blockFont("LongCang", a.v) +
+    ", serif";
   f.style.fontSize = point(a) + "px";
   if (a.space != null) f.style.letterSpacing = a.space + "px";
   if (a.leading) f.style.lineHeight = a.leading;

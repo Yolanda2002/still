@@ -117,6 +117,7 @@ function sizeMove(e) {
     y: b.y + (sx * dw * t + sy * dh * c - dh) / 2,
   });
   pos(el, a);
+  if (a.cropZoom && isFrame(a)) el.firstChild.replaceWith(face(a));
   if (textItem(a) && sx && sy) {
     a.fitNote = false;
     a.size = Math.max(9, Math.round(point(b) * Math.min(w / b.w, h / b.h)));

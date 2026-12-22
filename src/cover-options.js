@@ -65,7 +65,12 @@ function placeLetter(b, t, name) {
     transform: "translate(-50%,-50%) rotate(" + t.angle + "deg)",
     writingMode: t.vert ? "vertical-rl" : "horizontal-tb",
     textOrientation: "upright",
-    fontFamily: '"' + t.font + '", "LongCang",serif',
+    fontFamily:
+      '"' +
+      blockFont(t.font, name) +
+      '", ' +
+      blockFont("LongCang", name) +
+      ",serif",
     fontSize: size + "cqw",
     lineHeight: "1.25",
     letterSpacing: t.space + "cqw",
