@@ -14,7 +14,7 @@ let phone = matchMedia(
   ).observe(nav);
   function expand(big) {
     drawer.classList.toggle("large", big);
-    traySize.textContent = big ? "缩小 ↓" : "展开 ↑";
+    inkButton(traySize, big ? "down" : "up", big ? "缩小" : "展开", true);
     traySize.setAttribute("aria-expanded", big);
   }
   traySize.onclick = () => expand(!drawer.classList.contains("large"));

@@ -245,7 +245,7 @@ function lessonDemo() {
     );
   let b = document.createElement("button");
   b.id = "lessonView";
-  b.textContent = "↻ 换一种看看";
+  inkButton(b, "rotate", "换一种看看");
   b.onclick = () => {
     clearInterval(demoTimer);
     demoAlt = !demoAlt;

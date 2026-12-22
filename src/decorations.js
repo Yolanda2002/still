@@ -346,5 +346,6 @@ function folioView() {
 const lastControls = controls;
 controls = function () {
   lastControls();
-  foot.insertAdjacentHTML("beforeend", btn("▦ 页览", "folioView()"));
+  foot.insertAdjacentHTML("beforeend", btn("页览", "folioView()"));
+  imprintFooter();
 };

@@ -51,7 +51,7 @@ function cvDraw() {
         ? "点其他款式可原位替换"
         : "点选试贴，连续点选只换一张";
   tryTools.innerHTML =
-    "<span>" +
+    '<span class="coverHeading">' +
     hint +
     "</span>" +
     (st
@@ -160,9 +160,11 @@ bookForm = function (m = null) {
   cvForm(m);
   cvSteps = [cvState()];
   formTitle.innerHTML =
-    "<span>" +
+    '<span class="coverHeading">' +
     (m ? "换封面" : "新建手帐") +
     '</span><button type=button id=cvBack onclick="cvJump(-1)">↶ 撤销</button><button type=button id=cvNext onclick="cvJump(1)">↷ 重做</button><button type=button id=cvStart onclick="cvReset()">恢复原封面</button>';
+  inkButton(cvBack, "undo", "撤销");
+  inkButton(cvNext, "redo", "重做");
   cvBusy = false;
   cvDraw();
   editor.scrollTop = 0;

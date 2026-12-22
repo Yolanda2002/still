@@ -156,7 +156,7 @@ drawShelf = function () {
     });
 };
 meta.innerHTML =
-  '<h2 id=formTitle></h2><div>本子名称<input id=nameIn required maxlength=20>分类<input id=catIn list=cats maxlength=12 required><datalist id=cats></datalist>封面<div id=swatches></div>整本纸张<div id=paperSet></div>新页默认版式<div id=layoutSet></div></div><div id=mock></div><div id=formactions><button type=button onclick="editor.close()">取消</button> <button class=darkbtn>确定</button></div>';
+  '<h2 id=formTitle></h2><div><label class=fieldName for=nameIn>本子名称</label><input id=nameIn required maxlength=20><label class=fieldName for=catIn>分类</label><input id=catIn list=cats maxlength=12 required><datalist id=cats></datalist><label class=fieldName>封面</label><div id=swatches></div><label class=fieldName>整本纸张</label><div id=paperSet></div><label class=fieldName>新页默认版式</label><div id=layoutSet></div></div><div id=mock></div><div id=formactions><button type=button onclick="editor.close()">取消</button> <button class=darkbtn>确定</button></div>';
 function previewBook() {
   mock.replaceChildren();
   mock.append(makeCover({ name: nameIn.value.trim() || "未命名手帐", skin }));

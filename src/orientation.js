@@ -21,7 +21,7 @@ function turnDesk() {
   if (turning) return;
   view90 = !view90;
   desk.classList.toggle("rotated", view90);
-  viewTurn.textContent = view90 ? "↶ 转回原位" : "↻ 转本 90°";
+  inkButton(viewTurn, "rotate", view90 ? "转回原位" : "转本 90°");
   fit();
   if (sel >= 0) select(sel);
 }
@@ -63,7 +63,9 @@ function groupName(k) {
 function card360(id, width, range) {
   let b = document.createElement("button");
   b.type = "button";
-  b.append(tiny(generateSpread(id), width), galleryNames[id]);
+  const caption = document.createElement("div");
+  captionDesign(caption, id);
+  b.append(tiny(generateSpread(id), width), caption);
   b.onclick = () => {
     if (!gallery.open) routeG = "insert";
     openProof(id, range);
@@ -74,7 +76,7 @@ function openProof(id, range) {
   proofRange = range;
   chosenProof = id;
   proofRotation = false;
-  proofName.textContent = galleryNames[id];
+  captionDesign(proofName, id);
   proofSpace.replaceChildren(sheet(generateSpread(id)));
   chooseSpread.textContent = routeG == "default" ? "设为默认" : "插入新跨页";
   if (!proof.open) proof.showModal();
@@ -141,6 +143,8 @@ showGroup = function (f, offset = 0) {
       )
       .join("") +
     btn("关闭", "gallery.close()");
+  gHead.lastElementChild.title = "关闭";
+  inkButton(gHead.lastElementChild, "closer", "");
   guide.textContent =
     (f == -2 ? "共 300 款。" : ids.length + " 款 · " + groupName(f) + "。") +
     "点缩略图预览，可旋转 90°。";

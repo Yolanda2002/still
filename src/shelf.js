@@ -127,13 +127,14 @@ function drawShelf() {
       b.querySelector("i").style.backgroundImage =
         "url(" + pics[[36, 42, 48, 39, 38, 41][j]] + ")";
     b.onclick = () => openVolume(m);
+    inkButton(d.querySelector(":scope > div > button"),"edit","换封面");
     d.querySelector("span").textContent = m.cat + " · " + m.count + " 跨页";
     d.querySelector(":scope > div > button").onclick = () => bookForm(m);
     volumes.append(d);
   });
   volumes.insertAdjacentHTML(
     "beforeend",
-    '<div class=volume><button class="cover blank" onclick="bookForm()"><span>＋</span>添加手帐</button></div>',
+    '<div class=volume><button class="cover blank" onclick="bookForm()"><em></em><span class="bookplate"><svg viewBox="0 0 88 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 70C32 48 32 27 47 8M43 66Q47 41 63 27M39 56Q20 45 17 28M44 66Q56 55 71 54"/><path d="M38 30Q31 21 34 15Q41 23 38 30ZM41 19Q39 7 49 3Q48 13 41 19ZM37 36Q45 23 53 23Q47 33 37 36ZM29 48Q15 49 10 40Q20 40 29 48ZM19 35Q11 30 16 20Q20 24 19 35ZM47 51Q46 35 52 34Q54 43 47 51ZM53 43Q68 31 75 36Q67 43 53 43ZM58 34Q60 21 70 18Q68 30 58 34ZM55 59Q60 49 69 48Q66 55 55 59Z" fill="currentColor" fill-opacity=".23"/><path d="M42 70l5 7m-3-7-1 6M35 63l15 5M36 68l13-4"/></svg><span class="newScript" aria-hidden="true">New journal</span><span class="newTitle">＋ 新建手帐</span></span></button></div>',
   );
 }
 function bookForm(m = null) {
