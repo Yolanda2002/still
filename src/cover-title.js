@@ -77,5 +77,36 @@ makeCover = function (m, n = 0) {
     placeLetter(b, defaultLetter(d), m.name);
   return b;
 };
-titleKit.querySelector("summary").textContent =
-  "书名设计　·　拖动书名，自动避开照片窗口";
+titleKit.querySelector("summary").textContent = "书名位置与字体";
+
+// Show the same photograph, cloth and title across bindings.
+const renderBinding = previewBook;
+let swatchKey = "";
+previewBook = function () {
+  renderBinding();
+  if (!coverKinds.childElementCount) return;
+  const sig = JSON.stringify([skin, nameIn.value, deco]);
+  if (sig === swatchKey && coverKinds.querySelector(".cover")) return;
+  swatchKey = sig;
+  Array.from(coverKinds.children).forEach((button, kind) => {
+    const variant = { ...deco, kind, show: kind !== 0 };
+    if (kind === 0) variant.stickers = [];
+    if (kind === 11 && !variant.stickers.length)
+      variant.stickers = [
+        { type: 0, id: 1, w: 59, x: 17, y: 12, r: -7 },
+        { type: 1, id: 4, w: 29, x: 63, y: 52, r: 9 },
+      ];
+    const cover = makeCover({
+      skin,
+      name: nameIn.value.trim() || "我的手帐",
+      deco: variant,
+    });
+    const mini = document.createElement("span");
+    mini.className = cover.className;
+    mini.style.cssText = cover.style.cssText;
+    mini.setAttribute("aria-hidden", "true");
+    mini.append(...cover.childNodes);
+    button.setAttribute("aria-pressed", String(kind === deco.kind));
+    button.replaceChildren(mini, versions[kind]);
+  });
+};

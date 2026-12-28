@@ -260,13 +260,20 @@ panel = function (n, g = 0, t = null) {
   if ([0, 1, 3, 5, 7].includes(n)) materialStatus();
   if (n == 1 && t) {
     let count = specs[design(t)]?.boxes.length || 1;
-    $("title").textContent = "替换照片 · " + (slot + 1) + " / " + count;
+    $("title").textContent =
+      count > 1 ? "换第 " + (slot + 1) + " 张照片" : "换照片";
     if (count > 1) {
       let div = document.createElement("div");
-      div.style.width = "100%";
+      div.className = "slotStrip";
       div.innerHTML = seq(0, count)
         .map((j) => btn(j + 1, "pickSlot(" + j + ")"))
         .join("");
+      Array.from(div.children).forEach((b, j) => {
+        const v = values(t)[j];
+        b.style.backgroundImage = "url(" + (pics[v] || v) + ")";
+        b.setAttribute("aria-label", "替换第 " + (j + 1) + " 张照片");
+        b.setAttribute("aria-pressed", String(j === slot));
+      });
       div.children[slot].className = "on";
       tabs.prepend(div);
     }
@@ -280,7 +287,7 @@ function materialStatus() {
     if (!exit) {
       exit = document.createElement("button");
       exit.className = "addSeparately";
-      exit.textContent = "替换中 · 另加";
+      exit.textContent = "＋ 新增";
       exit.onclick = () => select(-1);
       tabs.append(exit);
     }

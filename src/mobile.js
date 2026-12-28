@@ -8,7 +8,7 @@ let phone = matchMedia(
   tools.innerHTML =
     '<button id="traySize" aria-expanded="false">展开 ↑</button><button id="trayX">收起</button>';
   drawer.prepend(tools);
-  tools.prepend(modHeading);
+  tools.prepend($("title"));
   new ResizeObserver(() =>
     drawer.style.setProperty("--nav-height", nav.offsetHeight + "px"),
   ).observe(nav);

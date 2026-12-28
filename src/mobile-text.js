@@ -1,18 +1,3 @@
-if (phone.matches) {
-  innerLesson[2][2] =
-    "轻点想改的字，直接在纸上输入。点「完成」收起键盘，点「取消」恢复原文。";
-  innerLesson[9] = [
-    "操作",
-    "触屏操作",
-    "点底部工具，再点「展开」浏览更多素材。也能上下拖动面板标题，点「收起」回到整页。",
-    "点底部加减号缩放，点百分比复位。放大后在空白处拖动可移动视野。",
-    "点「保存」确认本机保存时间。「导出」可以把这本手帐带到其他设备阅读。",
-    "回到手帐",
-    9,
-  ];
-  outerLesson[0][4] = "点「换一种看看」预览不同样式，也可以直接去换封面。";
-}
-
 // Keep the live text on the paper. Only the viewport changes while typing.
 function focusWriting(f) {
   if (!phone.matches) return () => {};

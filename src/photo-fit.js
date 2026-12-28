@@ -1,4 +1,3 @@
-$("fromLayout").textContent = "从排版新建";
 const nativeFace = face,
   nativeDesign = setDesign,
   nativePick = select,
@@ -300,9 +299,6 @@ function fillFrame(v, q = 0) {
   });
   markSlot();
 }
-innerLesson[3][4] =
-  "点「铺满」后拖动照片取景，用 ＋ / − 调整框内大小，点「完成取景」再移动相框。选中同一格可连续换图，点空白处再选素材可新增。";
-
 // Only palette picks replace artwork. Paste, duplicate and explicit add stay additive.
 function placeMaterial(next) {
   const a = items[sel];

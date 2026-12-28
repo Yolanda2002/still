@@ -7,29 +7,24 @@ header
   );
 document.body.insertAdjacentHTML(
   "beforeend",
-  `<dialog id="actions"><button>内页教程</button><button>本子设置</button><button>添加日期</button><button>重做</button><button>取消</button></dialog>
+  `<dialog id="actions"><button>本子设置</button><button>添加日期</button><button>重做</button><button>取消</button></dialog>
 <dialog id="edition" aria-labelledby="editionTitle"><button class="exit">关闭</button><h2 id="editionTitle">导出这本手帐</h2>
 <p id="progressNote" role="status"></p>
 <button id="retryExport" hidden>重新导出</button><div id="editionChoices" hidden>
-<a id="readFile" target="_blank" rel="noopener">预览翻页手帐</a>
-<a id="takeFile">下载翻页文件</a> <button id="sendFile" hidden>分享文件</button>
+<a id="readFile" target="_blank" rel="noopener">翻一翻</a>
+<a id="takeFile">保存翻页手帐</a> <button id="sendFile" hidden>分享给朋友</button>
 <p>用电脑浏览器打开 HTML 文件即可翻页。要发到手机，在预览中点「打印 / PDF」，选择「存为 PDF」。</p>
 <small>分享前请检查整本内容。导出文件含全部照片和文字，只能阅读。可编辑的原稿保留在当前浏览器。</small></div></dialog>`,
 );
 bookMenu.onclick = () => {
-  actions.children[3].disabled = !redoLog.length;
+  actions.children[2].disabled = !redoLog.length;
   actions.showModal();
 };
 Array.from(actions.children).forEach(
   (b, i) =>
     (b.onclick = () => {
       actions.close();
-      [
-        () => lessons(true),
-        () => bookForm(active),
-        dateSticker,
-        () => backStep(false),
-      ][i]?.();
+      [() => bookForm(active), dateSticker, () => backStep(false)][i]?.();
     }),
 );
 edition.querySelector(".exit").onclick = () => edition.close();

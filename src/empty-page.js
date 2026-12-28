@@ -2,7 +2,7 @@ function emptyHint() {
   if (items.length || B.querySelector(".emptyPage")) return;
   B.insertAdjacentHTML(
     "beforeend",
-    '<div class="emptyPage"><button onclick="writeOnPage()"><svg viewBox="0 0 32 32"><path d="M6 25l2-7L23 3l5 5-15 15zM19 7l5 5M5 29h22"/></svg>写点什么<small>从一句话开始</small></button><button onclick="launchG()"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="2"/><path d="M15 4v24m0-13h14"/></svg>选个排版<small>套用到这张空白页</small></button></div>',
+    '<div class="emptyPage"><button onclick="writeOnPage()"><svg viewBox="0 0 32 32"><path d="M6 25l2-7L23 3l5 5-15 15zM19 7l5 5M5 29h22"/></svg>写点什么</button><button onclick="launchG()"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="2"/><path d="M15 4v24m0-13h14"/></svg>选个排版</button></div>',
   );
 }
 function writeOnPage() {
@@ -20,6 +20,7 @@ function endBlank() {
 function updateNext() {
   if (!edges?.length) return;
   edges[1].hidden = endBlank();
+  if ($("topLayouts")) $("topLayouts").hidden = !items.length;
   edges[1].title =
     page + 1 < pages.length ? "点按或拖动翻到下一页" : "点按或拖动翻开新页";
   if (foot.children[5]) {

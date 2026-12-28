@@ -60,7 +60,24 @@ let curated = [
   155, 65, 94, 123, 185, 215, 245, 274,
 ];
 const familyLabels = ["精选", ...sets, "旧版图册"];
+let photoFilter = null;
+const photoCounts = new Map();
+function photoCount(id) {
+  if (!photoCounts.has(id))
+    photoCounts.set(
+      id,
+      generateSpread(id).reduce(
+        (n, a) => n + (isFrame(a) ? specs[design(a)]?.boxes.length || 1 : 0),
+        0,
+      ),
+    );
+  return photoCounts.get(id);
+}
 function ids360(k) {
+  if (k === "photos")
+    return seq(0, 300).filter(
+      (id) => Math.min(3, photoCount(id)) === photoFilter,
+    );
   return k == -2 ? curated : k == -1 ? seq(0, 60) : seq(60 + k * 30, 30);
 }
 function groupName(k) {
@@ -140,29 +157,52 @@ showGroup = function (f, offset = 0) {
   let ids = ids360(f);
   gHead.innerHTML =
     "<h2>排版图册</h2>" +
-    [-2, 0, 1, 2, 3, 4, 5, 6, 7, -1]
-      .map((k) =>
-        btn(groupName(k), "showGroup(" + k + ")").replace(
+    [-2, "one", "two", "many", 0, 1, 2, 3, 4, 5, 6, 7, -1]
+      .map((k) => {
+        const n = ["one", "two", "many"].indexOf(k) + 1;
+        const label = n ? ["", "单图", "双图", "多图"][n] : groupName(k);
+        const action = n
+          ? "photoFilter=" + n + ";showGroup('photos')"
+          : "showGroup(" + k + ")";
+        const selected = n ? f === "photos" && photoFilter === n : k === f;
+        return btn(label, action).replace(
           "<button",
-          '<button class="' + (k == f ? "on" : "") + '"',
-        ),
-      )
+          '<button aria-pressed="' +
+            selected +
+            '" class="' +
+            (selected ? "on" : "") +
+            '"',
+        );
+      })
       .join("") +
     btn("关闭", "gallery.close()");
   gHead.lastElementChild.title = "关闭";
   inkButton(gHead.lastElementChild, "closer", "");
-  guide.textContent =
-    (f == -2 ? "共 300 款。" : ids.length + " 款 · " + groupName(f) + "。") +
-    "点缩略图预览，可旋转 90°。";
+  const firstTitle = gHead.firstElementChild;
+  firstTitle.after(gHead.lastElementChild);
+  const strip = document.createElement("div");
+  strip.className = "groupStrip";
+  strip.append(...Array.from(gHead.children).slice(2));
+  gHead.append(strip);
+  const current = strip.querySelector(".on");
+  if (current) strip.scrollLeft = current.offsetLeft - strip.offsetLeft - 32;
   for (let id of ids.slice(offset, offset + 30))
     galleryList.append(card360(id, 202, ids));
-  atlasPage.innerHTML =
-    ids.length > 30
-      ? btn("上一组", "showGroup(familyChoice,0)") +
-        (1 + offset / 30) +
-        " / 2" +
-        btn("下一组", "showGroup(familyChoice,30)")
-      : "";
+  atlasPage.replaceChildren();
+  if (ids.length > 30) {
+    const go = (label, at) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.disabled = at < 0 || at >= ids.length;
+      b.onclick = () => showGroup(f, at);
+      return b;
+    };
+    atlasPage.append(
+      go("上一组", offset - 30),
+      1 + offset / 30 + " / " + Math.ceil(ids.length / 30),
+      go("下一组", offset + 30),
+    );
+  }
 };
 const savedAtlasPanel = panel;
 panel = function (n, ...args) {
@@ -175,7 +215,6 @@ panel = function (n, ...args) {
   tabs.innerHTML =
     '<button class=atlasOpen onclick="launchG()">浏览全部 300 款 ↗</button>' +
     sets.map((v, i) => btn(v, "launchG(undefined," + i + ")")).join("") +
-    "<div class=templateHelp>点版式预览，转动本子查看侧向文字。</div>" +
     btn("当前页自动排版", "layout(0)");
   L.className = "templateList";
   L.replaceChildren();

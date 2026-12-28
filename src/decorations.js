@@ -293,7 +293,21 @@ meta.onsubmit = (e) => {
 const drawOriginal = drawShelf;
 drawShelf = function () {
   drawOriginal();
-  [...volumes.querySelectorAll("[data-id]")].forEach((el) => {
+  let recent;
+  try {
+    recent = localStorage.getItem("still.lastWritten");
+  } catch {}
+  const books = [...volumes.querySelectorAll("[data-id]")];
+  books.sort(
+    (a, b) => Number(b.dataset.id === recent) - Number(a.dataset.id === recent),
+  );
+  for (const el of books)
+    volumes.insertBefore(el.parentElement, volumes.lastElementChild);
+  books.forEach((el) => {
+    if (el.dataset.id === recent) {
+      el.classList.add("resumeBook");
+      el.setAttribute("aria-label", el.title + "，接着写");
+    }
     let m = library.find((a) => a.id == el.dataset.id);
     if (!coverDefaults(m).show)
       el.nextElementSibling.firstChild.textContent =

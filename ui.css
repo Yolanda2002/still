@@ -1383,3 +1383,223 @@ header #bookMenu svg.penMark {
     font-size: 14px;
   }
 }
+
+/* Keep the shelf and the open journal in the foreground. */
+#shelf .shead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+#shelf .shead i,
+#shelf .shead h1 {
+  margin: 0;
+  white-space: nowrap;
+}
+#shelf .resumeBook em {
+  background: #8d503b;
+  height: 21%;
+}
+#shelf #volumes .volume > div > button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 7px 0 7px 4px;
+}
+#editor.quickStart #meta > div:nth-child(2) > #customize ~ *,
+#editor.quickStart #formTitle button,
+#editor.quickStart #formactions small {
+  display: none;
+}
+#editor #customize:not([hidden]) {
+  display: block;
+  margin: 14px 0 8px;
+  color: #734f34;
+  font: var(--ui-label);
+  padding: 7px 0;
+  border-bottom: 1px solid #c2af9d;
+  border-radius: 0;
+}
+#editor #coverKinds,
+#editor #paperSet {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 12px;
+}
+#editor #coverKinds button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 6px 1px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 12px;
+}
+#editor #coverKinds .cover {
+  display: block;
+  pointer-events: none;
+  position: relative;
+  width: 82%;
+  height: auto;
+  aspect-ratio: 0.738;
+  margin: 0;
+  transform: none;
+  border-radius: 2px 4px 4px 2px;
+  overflow: hidden;
+  box-shadow: 0 2px 3px #492d172b;
+  container-type: inline-size;
+}
+#editor #coverKinds .cover em {
+  display: none;
+}
+#editor #coverKinds button.on,
+#editor #paperSet button.on {
+  border-color: #977355;
+  background: #f2ede8;
+}
+#editor #paperSet {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#editor #paperSet button {
+  padding: 4px;
+  font-size: 12px;
+}
+#editor #paperSet span {
+  display: block;
+  height: 32px;
+  margin-bottom: 4px;
+  border: 1px solid #342d251a;
+}
+#gallery .sticky .ghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#gallery .ghead > h2 {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+#gallery .ghead > .inkButton {
+  height: 34px;
+  width: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+}
+#gallery .groupStrip {
+  width: 100%;
+  position: relative;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--ui-line);
+}
+#gallery .ghead .groupStrip button:nth-child(n) {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: 9px 1px;
+  white-space: nowrap;
+  font: var(--ui-tab);
+  color: #685f59;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  width: auto;
+  height: auto;
+}
+#gallery .ghead .groupStrip button.on:nth-child(n) {
+  font-weight: 600;
+  color: #352923;
+  border-color: #806452;
+}
+#gallery #galleryList > button:nth-child(n),
+#list.templateList > button:nth-child(n) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 7px 0;
+  border-radius: 4px;
+  min-width: 0;
+}
+#gallery #galleryList .thumbSpread,
+#list.templateList .thumbSpread {
+  box-shadow: 0 2px 5px #402e201f;
+  outline: 1px solid #51321417;
+  border-radius: 2px;
+}
+#gallery #galleryList button:hover .thumbSpread,
+#gallery #galleryList button:focus-visible .thumbSpread {
+  outline-color: #947052;
+}
+#gallery #galleryList .designCaption small,
+#list .designCaption small {
+  background: none;
+  color: #746761;
+  padding: 0;
+}
+#desk {
+  background: #eeedeb;
+}
+#desk footer,
+#desk #bar,
+#desk #viewTurn,
+#desk #topLayouts,
+#desk #frontChip {
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #30231716;
+}
+#trayTools #title {
+  margin: 0;
+  font: var(--ui-title);
+}
+#tabs .slotStrip {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+  overflow: auto;
+  padding: 4px;
+}
+#tabs .slotStrip button {
+  flex: none;
+  width: 44px;
+  height: 40px;
+  background: center/cover;
+  color: white;
+  text-shadow: 0 1px 3px #000;
+  border-radius: 4px;
+}
+#tabs .slotStrip .on {
+  outline: 2px solid #86522f;
+  outline-offset: 1px;
+}
+#desk #topLayouts[hidden] {
+  display: none;
+}
+@media (max-width: 560px) {
+  #editor #coverKinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #shelf .shead {
+    gap: 10px;
+  }
+  #shelf .shead i {
+    font-size: clamp(23px, 8vw, 36px);
+  }
+  #gallery #galleryList .thumbSpread {
+    zoom: 0.76;
+  }
+}
+@media (max-width: 355px) {
+  #gallery #galleryList .thumbSpread {
+    zoom: 0.61;
+  }
+}

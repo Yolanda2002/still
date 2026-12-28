@@ -40,7 +40,8 @@ function captionDesign(el, id) {
   name.textContent = id < 60 ? variant : title;
   note.textContent = id < 60 ? title + "排" : variant;
   el.classList.add("designCaption");
-  el.replaceChildren(name, note);
+  el.replaceChildren(name);
+  if (variant !== "原幅" || id < 60) el.append(note);
 }
 function imprintFooter() {
   const controls = [...foot.children];

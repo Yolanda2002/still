@@ -69,8 +69,7 @@
   </div>
   <div class="shead">
     <h1>我的书架</h1>
-    <i>My journals</i
-    ><button class="darkbtn" onclick="bookForm()">＋ 新建手帐</button>
+    <i>My journals</i>
   </div>
   <div id="filters"></div>
   <div id="volumes"></div>
@@ -114,7 +113,7 @@
       ><select id="themeFilter" onchange="showGroup(filterG)"></select
       ><button onclick="gallery.close()">关闭</button>
     </div>
-    <p id="guide"></p>
+    <p id="guide" hidden></p>
   </div>
   <div id="galleryList"></div>
 </dialog>
@@ -143,69 +142,11 @@
 
 <script defer src="src/coordinates.js?v=1b8b9a20a7"></script>
 
-<dialog id="guideBook" aria-label="手帐入门">
-  <div class="gTop">
-    <strong>Still.</strong
-    ><button id="guidePlay" onclick="playGuide()">暂停</button
-    ><button onclick="guideBook.close()">跳过教程 ×</button>
-  </div>
-  <div class="gBody">
-    <div id="guideStage"></div>
-    <div class="gSteps">
-      <h2>写下你的第一页</h2>
-      <button onclick="guideStep(0)">
-        <i>01</i><b>先选一款排版</b
-        ><span
-          >打开一本手帐，点左侧「排版」。选中缩略图看大图，再点「插入新跨页」。原来的页会保留。</span
-        >
-      </button>
-      <button onclick="guideStep(1)">
-        <i>02</i><b>换上照片，写几句话</b
-        ><span
-          >点相框里的照片，从左侧选图或导入自己的照片。双击文字直接改写，也可以换字体、调字号。</span
-        >
-      </button>
-      <button onclick="guideStep(2)">
-        <i>03</i><b>也可以从空白页拼起</b
-        ><span
-          >点「页览」选「自由留白」。先放照片，再叠纱纸、贴胶带。拖动调位置，拉四角缩放，用「图层」调整前后顺序。</span
-        >
-      </button>
-    </div>
-  </div>
-  <div class="gBottom">
-    <small id="guideDest"></small
-    ><button id="guideFree" onclick="startWriting(false)">加空白页</button
-    ><button class="primary" onclick="startWriting(true)">去选排版 →</button>
-  </div>
-</dialog>
-<script defer src="src/guides.js?v=58570c67f3"></script>
-
 <script defer src="src/empty-page.js?v=35b7f4141d"></script>
 
 <script defer src="src/layout-entry.js?v=e255034e3b"></script>
 
 <script defer src="src/keyboard.js?v=518e539c98"></script>
-
-<dialog id="lesson" aria-label="手帐教程">
-  <div class="lessonTop">
-    <span id="lessonTopName"></span><small id="lessonCount"></small
-    ><button onclick="lesson.close()">关闭</button>
-  </div>
-  <div id="lessonTabs"></div>
-  <div id="lessonBody">
-    <div id="showCase"></div>
-    <div id="lessonInfo"></div>
-  </div>
-  <div class="lessonEnd">
-    <button id="goBackLesson" onclick="lessonPage(lessonIndex - 1)">
-      ‹ 上一步</button
-    ><button id="goNextLesson" onclick="lessonPage(lessonIndex + 1)">
-      下一步 ›</button
-    ><button id="lessonGo"></button>
-  </div>
-</dialog>
-<script defer src="src/lessons.js?v=91e2703413"></script>
 
 <script defer src="src/controls.js?v=6285d5c857"></script>
 
@@ -215,7 +156,7 @@
 
 <script defer src="src/mobile.js?v=b8be422557"></script>
 
-<script defer src="src/mobile-guide.js?v=ef9e922e62"></script>
+
 
 <script defer src="src/mobile-text.js?v=b1934fe044"></script>
 

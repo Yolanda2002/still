@@ -156,7 +156,7 @@ drawShelf = function () {
     });
 };
 meta.innerHTML =
-  '<h2 id=formTitle></h2><div><label class=fieldName for=nameIn>本子名称</label><input id=nameIn required maxlength=20><label class=fieldName for=catIn>分类</label><input id=catIn list=cats maxlength=12 required><datalist id=cats></datalist><label class=fieldName>封面</label><div id=swatches></div><label class=fieldName>整本纸张</label><div id=paperSet></div><label class=fieldName>新页默认版式</label><div id=layoutSet></div></div><div id=mock></div><div id=formactions><button type=button onclick="editor.close()">取消</button> <button class=darkbtn>确定</button></div>';
+  '<h2 id=formTitle></h2><div><label class=fieldName for=nameIn>本子名称</label><input id=nameIn required maxlength=20><label class=fieldName for=catIn>分类</label><input id=catIn list=cats maxlength=12 required><datalist id=cats></datalist><label class=fieldName>封面</label><div id=swatches></div><label class=fieldName>整本纸张</label><div id=paperSet></div><label class=fieldName>新页排版</label><div id=layoutSet></div></div><div id=mock></div><div id=formactions><button type=button onclick="editor.close()">取消</button> <button class=darkbtn>确定</button></div>';
 function previewBook() {
   mock.replaceChildren();
   mock.append(makeCover({ name: nameIn.value.trim() || "未命名手帐", skin }));
@@ -186,6 +186,7 @@ bookForm = function (m = null) {
   planId = m?.plan || 0;
   formTitle.textContent = m ? "手帐设置" : "新建手帐";
   nameIn.value = m?.name || "";
+  nameIn.placeholder = "给这本手帐起个名字";
   catIn.value = m?.cat || category || "日常";
   [skins, papers, plans].forEach((arr, k) => {
     let p = [swatches, paperSet, layoutSet][k];
@@ -194,7 +195,15 @@ bookForm = function (m = null) {
       let b = document.createElement("button");
       b.type = "button";
       if (k) b.textContent = v;
-      else b.style.background = v;
+      if (k === 1) {
+        let sample = document.createElement("span");
+        sample.style.background = pageBackground(i)
+          .replaceAll("20px", "8px")
+          .replaceAll("24px", "9px")
+          .replaceAll("34px", "10px")
+          .replaceAll("35px", "11px");
+        b.prepend(sample);
+      } else if (!k) b.style.background = v;
       b.onclick = () => {
         if (!k) skin = i;
         else if (k == 1) paperId = i;

@@ -56,7 +56,12 @@ save = function (manual = false) {
   const book = key;
   try {
     let tx = journalStore.saveBook(key, { pages, page });
+    const edited = manual || stack.length > 0;
     tx.oncomplete = () => {
+      if (edited)
+        try {
+          localStorage.setItem("still.lastWritten", book);
+        } catch {}
       if (
         ready &&
         key === book &&
@@ -521,7 +526,7 @@ panel = function (n, g = 0, t = null) {
   tabs.innerHTML = "";
   $("title").textContent = [
     "和纸胶带 · " + (tapes.length + films.length),
-    t ? "选择替换照片" : "摄影图集",
+    t ? "选择替换照片" : "照片",
     "",
     "",
     "",
@@ -545,7 +550,7 @@ panel = function (n, g = 0, t = null) {
   if (n == 1) {
     L.className = "two";
     L.innerHTML = btn(t ? "从本机替换" : "＋ 导入照片", "upload()");
-    if (t) tabs.innerHTML = btn("＋ 另加", "select(-1);panel(1)");
+    if (t) tabs.innerHTML = btn("＋ 另加一张", "select(-1);panel(1)");
     tabs.innerHTML += ["实拍", "生成图"]
       .map((v, i) => btn(v, "panel(1," + i + ",target)"))
       .join("");
