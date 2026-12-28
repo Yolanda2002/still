@@ -99,6 +99,7 @@ function drawShelf() {
     let b = document.createElement("button");
     b.textContent = c || "全部";
     b.className = c == category ? "on" : "";
+    b.setAttribute("aria-pressed", String(c == category));
     b.onclick = () => {
       category = c;
       drawShelf();
@@ -128,7 +129,11 @@ function drawShelf() {
         "url(" + pics[[36, 42, 48, 39, 38, 41][j]] + ")";
     b.onclick = () => openVolume(m);
     inkButton(d.querySelector(":scope > div > button"),"edit","换封面");
-    d.querySelector("span").textContent = m.cat + " · " + m.count + " 跨页";
+    const info = d.querySelector(":scope > div > span");
+    info.title = m.cat + " · " + m.count + " 跨页";
+    const categoryName = document.createElement("span");
+    categoryName.textContent = m.cat;
+    info.append(categoryName, " · " + m.count + " 跨页");
     d.querySelector(":scope > div > button").onclick = () => bookForm(m);
     volumes.append(d);
   });

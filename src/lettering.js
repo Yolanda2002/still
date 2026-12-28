@@ -33,15 +33,15 @@ function inkButton(button, key, label, after = false) {
   button.innerHTML = after ? label + penMark(key) : penMark(key) + label;
   if (!label) button.setAttribute("aria-label", button.title);
 }
-function captionDesign(el, id) {
+function atlasCaptionText(id) {
   const [title, variant] = galleryNames[id].split(" · ");
-  const name = document.createElement("span"),
-    note = document.createElement("small");
-  name.textContent = id < 60 ? variant : title;
-  note.textContent = id < 60 ? title + "排" : variant;
+  return id < 60 ? variant.split(" / ")[0] : title;
+}
+function captionDesign(el, id) {
+  const name = document.createElement("span");
+  name.textContent = atlasCaptionText(id);
   el.classList.add("designCaption");
   el.replaceChildren(name);
-  if (variant !== "原幅" || id < 60) el.append(note);
 }
 function imprintFooter() {
   const controls = [...foot.children];

@@ -309,9 +309,11 @@ drawShelf = function () {
       el.setAttribute("aria-label", el.title + "，接着写");
     }
     let m = library.find((a) => a.id == el.dataset.id);
-    if (!coverDefaults(m).show)
-      el.nextElementSibling.firstChild.textContent =
-        m.name + " · " + m.count + " 页";
+    if (!coverDefaults(m).show) {
+      const info = el.nextElementSibling.firstChild;
+      info.firstChild.textContent = m.name;
+      info.title = m.name + " · " + m.count + " 跨页";
+    }
   });
 };
 function folioView() {

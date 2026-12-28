@@ -88,6 +88,7 @@ function card360(id, width, range) {
   b.type = "button";
   const caption = document.createElement("div");
   captionDesign(caption, id);
+  b.setAttribute("aria-label", galleryNames[id]);
   b.append(tiny(generateSpread(id), width), caption);
   b.onclick = () => {
     if (!gallery.open) routeG = "insert";
@@ -185,7 +186,8 @@ showGroup = function (f, offset = 0) {
   strip.append(...Array.from(gHead.children).slice(2));
   gHead.append(strip);
   const current = strip.querySelector(".on");
-  if (current) strip.scrollLeft = current.offsetLeft - strip.offsetLeft - 32;
+  if (current && strip.scrollWidth > strip.clientWidth)
+    strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
   for (let id of ids.slice(offset, offset + 30))
     galleryList.append(card360(id, 202, ids));
   atlasPage.replaceChildren();
@@ -232,7 +234,7 @@ updateMore = function () {
   let b = layoutSet.querySelector(".more");
   if (b)
     b.textContent =
-      planId >= 6 ? galleryNames[planId - 6] : "更多跨页版式 · 300";
+      planId >= 6 ? atlasCaptionText(planId - 6) : "更多跨页版式 · 300";
 };
 const open360Form = bookForm;
 bookForm = function (m = null) {
