@@ -221,7 +221,9 @@ openTypes = function (...args) {
     input.min = 36;
     input.value = Math.round(a[k]);
     input.onchange = () => blockSize(k, input.value);
-    el.append(i ? "高" : "宽", input);
+    const label = document.createElement("label");
+    label.append(i ? "高" : "宽", input);
+    el.append(label);
   });
   tabs.insertBefore(el, tabs.querySelector(".hint"));
 };
@@ -293,7 +295,7 @@ edit = function (i, point) {
   f.oninput = () => {
     a.v = f.innerText.replace(/\r/g, "");
     styleType(f, a);
-    a.fitNote = false;
+    a.fitNote = true;
     save();
     if (mode == 2)
       L.querySelectorAll("span").forEach(
@@ -323,12 +325,13 @@ edit = function (i, point) {
     if (a.v === original.v) {
       a.fitNote = original.fitNote;
       styleType(f, a);
-      fitSmall(f, a);
     } else {
       stack.push(before);
       if (stack.length > 80) stack.shift();
       redoLog = [];
     }
+    f.textContent = a.v;
+    fitSmall(f, a);
     if (items[i] === a) {
       save();
       // Preserve the font panel so a tap on a font or size field survives blur.

@@ -204,7 +204,10 @@ function openVolume(m) {
       shelfEl.hidden = true;
       z = 1;
       ready = true;
-      if (typeof phone === "undefined" || !phone.matches) frames();
+      if (!phone.matches) {
+        if (!items.length) panel(4);
+        else frames();
+      }
       else {
         mode = 7;
         L.replaceChildren();

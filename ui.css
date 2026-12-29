@@ -1780,3 +1780,47 @@ header #statusText, #trayTools button, #moreTools button {
 @container (max-width: 153px) {
   #list.templateList .thumbSpread { zoom: .67; }
 }
+
+/* Text labels stay paired with their controls at narrow widths. */
+#tabs:has(+ #list.type) .line:first-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  flex-basis: 100%;
+  gap: 4px;
+}
+#tabs:has(+ #list.type) .line:first-child button {
+  white-space: nowrap;
+  padding-inline: 2px;
+  min-height: 34px;
+  font-size: 14px;
+}
+#tabs .textControls label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+#tabs .textControls input { width: 50px; }
+#tabs:has(+ #list.type) .hint { display:none; }
+#list.two button:first-child[onclick="upload()"] {
+  background: var(--ui-tint);
+  color: var(--heading-ink);
+  min-height: 38px;
+  margin-block: 4px;
+  font: var(--ui-label);
+}
+#book .item.textBlock > :first-child:not(.writing), .sheet .item > :is(.words,.script,.label) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#book .item.textBlock > :first-child:not(.writing) { scrollbar-width:none; }
+#edition #progressNote { font: var(--ui-label); }
+#edition #editionChoices p { font-size:14px; line-height:1.65; }
+@media (max-width: 500px) {
+  #moreTools button { min-height: 38px; }
+  #bar:has(.cropToggle[aria-pressed="true"]) > button:not(.moreToggle) { display: none; }
+  #bar .imageFit:has(.cropToggle[aria-pressed="true"]) > button:nth-child(-n+2) { display: none; }
+  #desk #bar:not(.editingBar) button { padding-inline: 5px; }
+}
+#edition #editionChoices :is(p,small) { font: 400 15px/1.6 var(--book-type); }
+#edition #editionChoices small { color: var(--annotation-ink); font-size: 14px; }

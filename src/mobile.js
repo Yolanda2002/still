@@ -111,10 +111,8 @@ let phone = matchMedia(
     phoneFrames(...args);
     if (phone.matches && ready && args[0]) tray(true);
   };
-  const mType = openTypes;
-  openTypes = function (...args) {
-    mType(...args);
-  };
+  // Reuse the same collapsed state when the keyboard opens.
+  drawer.addEventListener("writingstart", () => tray(false));
   bar.addEventListener("click", (e) => {
     if (e.target.textContent == "字体") tray(true);
   });

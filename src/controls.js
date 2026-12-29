@@ -56,6 +56,13 @@ select = function (i) {
     'button[onclick^="layer("],button[onclick="lift()"]',
   ))
     moreTools.lastChild.append(b);
+  if (innerWidth <= 500) {
+    const extra = document.createElement("div");
+    for (const button of bar.querySelectorAll(
+      'button[onclick="duplicate()"],button[onclick="removeItem()"]',
+    )) extra.append(button);
+    if (extra.childElementCount) moreTools.append(extra);
+  }
   more.onclick = () => {
     if (!moreTools.hidden) return closeTools();
     moreTools.hidden = false;

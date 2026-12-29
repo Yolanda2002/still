@@ -125,7 +125,7 @@ function openTypes(g = typeGroup, keep = false) {
   let a = textItem(items[sel]) ? items[sel] : null,
     scroll = L.parentNode.scrollTop;
   [...nav.children].forEach((e, i) => (e.className = i == 2 ? "on" : ""));
-  $("title").textContent = "字体 · 48";
+  $("title").textContent = a ? "文字样式" : "添加文字";
   tabs.innerHTML =
     "<div class=line>" +
     btn("＋ 英文", "addType(0)") +
@@ -156,7 +156,7 @@ function openTypes(g = typeGroup, keep = false) {
       )
       .join("") +
       "<div class=hint>" +
-      (a ? "点字体应用到选中文字" : "点字体新建文字，轻点即可书写") +
+      (a ? "点字体应用到选中文字" : "选字体后直接书写") +
       "</div>",
   );
   L.className = "type";
@@ -219,13 +219,12 @@ function addType(n, name) {
 }
 function setType(k, v) {
   if (!textItem(items[sel])) return;
-  change(
-    (a) =>
-      (a[["size", "space", "leading", "ink"][k]] =
-        k == 3
-          ? v
-          : Math.max([9, -2, 1][k], Math.min([96, 20, 4][k], Number(v)))),
-  );
+  change((a) => {
+    a[["size", "space", "leading", "ink"][k]] = k == 3
+      ? v
+      : Math.max([9, -2, 1][k], Math.min([96, 20, 4][k], Number(v)));
+    if (k === 0) a.fitNote = false;
+  });
   openTypes(typeGroup, true);
 }
 panel = function (n, ...args) {

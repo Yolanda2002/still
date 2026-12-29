@@ -209,6 +209,8 @@ select = function (i) {
   const extra = document.createElement("div");
   extra.className = "photoActions";
   extra.append(group.children[2]);
+  const changeFrame = bar.querySelector('button[onclick^="frames("]');
+  if (changeFrame && innerWidth <= 420) extra.prepend(changeFrame);
   const crop = document.createElement("button");
   crop.className = "cropToggle";
   crop.title = "拖动照片调整框内位置";

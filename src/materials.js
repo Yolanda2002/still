@@ -299,7 +299,7 @@ function markSlot() {
   B.querySelectorAll(".activeSlot").forEach((e) =>
     e.classList.remove("activeSlot"),
   );
-  if (target && items.includes(target))
+  if (target && target === items[sel] && specs[design(target)]?.boxes.length > 1)
     B.children[items.indexOf(target)]
       ?.querySelectorAll("i")
       [slot]?.classList.add("activeSlot");
@@ -312,6 +312,7 @@ function pickSlot(j) {
 select = function (i) {
   if (i !== sel) slot = 0;
   baseSelect(i);
+  markSlot();
   const selectedFrame = isFrame(items[i]) ? items[i] : null;
   if (mode === 1 && target !== selectedFrame) panel(1, 0, selectedFrame);
   if (mode === 7 && frameTarget !== selectedFrame)

@@ -464,27 +464,48 @@ function upload() {
   file.multiple = !items[sel] || textItem(items[sel]);
   file.click();
 }
+async function importPhoto(source, maxSize, quality) {
+  const im = new Image();
+  im.src = URL.createObjectURL(source);
+  try {
+    await im.decode();
+    const c = document.createElement("canvas");
+    const q = Math.min(1, maxSize / Math.max(im.naturalWidth, im.naturalHeight));
+    c.width = Math.max(1, Math.round(im.naturalWidth * q));
+    c.height = Math.max(1, Math.round(im.naturalHeight * q));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return {
+      v: await journalStore.addCanvas(c, quality, pics),
+      ratio: im.naturalWidth / im.naturalHeight,
+    };
+  } finally {
+    URL.revokeObjectURL(im.src);
+  }
+}
+function photoError(error) {
+  alert(error.name === "EncodingError"
+    ? "照片无法打开，请换一张照片，或转成 JPG、PNG 后重试。"
+    : "照片未能导入，请检查本机存储空间后重试。");
+}
 file.onchange = async () => {
   const original = items[sel],
     originalSlot = slot,
     originalPage = items;
-  let result = [];
-  for (let f of file.files) {
-    let im = new Image();
-    im.src = URL.createObjectURL(f);
-    await im.decode();
-    let c = document.createElement("canvas"),
-      q = Math.min(1, 1300 / Math.max(im.width, im.height));
-    c.width = im.width * q;
-    c.height = im.height * q;
-    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-    URL.revokeObjectURL(im.src);
-    result.push({
-      v: await journalStore.addCanvas(c, 0.89, pics),
-      ratio: im.naturalWidth / im.naturalHeight,
-    });
-  }
+  const result = [], files = Array.from(file.files);
   file.value = "";
+  if (!files.length) return;
+  exportBook.disabled = true;
+  const saveButton = header.querySelector('[title="保存"]');
+  saveButton.disabled = true;
+  try {
+    for (const source of files)
+      result.push(await importPhoto(source, 1300, 0.89));
+  } catch (error) {
+    photoError(error);
+    return;
+  } finally {
+    saveButton.disabled = exportBook.disabled = false;
+  }
   if (
     !result.length ||
     originalPage !== items ||

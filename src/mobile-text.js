@@ -1,6 +1,8 @@
 // Keep the live text on the paper. Only the viewport changes while typing.
 function focusWriting(f) {
   if (!phone.matches) return () => {};
+  // Free the space above the virtual keyboard before measuring the caret.
+  drawer.dispatchEvent(new Event("writingstart"));
   const previous = B.style.translate,
     viewport = window.visualViewport;
   let frame = 0,

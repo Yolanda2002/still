@@ -241,22 +241,38 @@ bookForm = function (m = null) {
   open360Form(m);
   updateMore();
 };
-function fitSmall(el, a) {
-  if (!a.fitNote || el.isContentEditable) return;
-  let pt = a.size;
-  while (
-    pt > 11 &&
-    (el.scrollHeight > el.clientHeight + 2 ||
-      el.scrollWidth > el.clientWidth + 2)
-  ) {
-    pt -= 1;
-    el.style.fontSize = pt + "px";
+// This function also runs inside the standalone reader.
+function fitWriting(el, preferred) {
+  const over = () => el.scrollHeight > el.clientHeight + 1 ||
+    el.scrollWidth > el.clientWidth + 1;
+  if (preferred) {
+    el.style.fontSize = preferred + "px";
+    if (over()) {
+      let min = Math.min(11, preferred), max = preferred;
+      while (max - min > 0.5) {
+        const mid = (max + min) / 2;
+        el.style.fontSize = mid + "px";
+        if (over()) max = mid;
+        else min = mid;
+      }
+      el.style.fontSize = min + "px";
+    }
   }
+  return !over();
 }
+function fitSmall(el, a) {
+  if (!el || el.isContentEditable || !el.clientWidth) return;
+  el.scrollTop = el.scrollLeft = 0;
+  fitWriting(el, a.fitNote && point(a));
+}
+function fitPageWriting() {
+  items.forEach((a, i) => {
+    if (a.fitNote) fitSmall(B.children[i]?.firstChild, a);
+  });
+}
+document.fonts?.addEventListener("loadingdone", fitPageWriting);
 const render360 = render;
 render = function () {
   render360();
-  items.forEach((a, i) => {
-    if (a.fitNote) fitSmall(B.children[i].firstChild, a);
-  });
+  fitPageWriting();
 };

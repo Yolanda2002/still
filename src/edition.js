@@ -11,10 +11,10 @@ document.body.insertAdjacentHTML(
 <dialog id="edition" aria-labelledby="editionTitle"><button class="exit">关闭</button><h2 id="editionTitle">导出这本手帐</h2>
 <p id="progressNote" role="status"></p>
 <button id="retryExport" hidden>重新导出</button><div id="editionChoices" hidden>
-<a id="readFile" target="_blank" rel="noopener">翻一翻</a>
-<a id="takeFile">保存翻页手帐</a> <button id="sendFile" hidden>分享给朋友</button>
-<p>用电脑浏览器打开 HTML 文件即可翻页。要发到手机，在预览中点「打印 / PDF」，选择「存为 PDF」。</p>
-<small>分享前请检查整本内容。导出文件含全部照片和文字，只能阅读。可编辑的原稿保留在当前浏览器。</small></div></dialog>`,
+<a id="readFile" target="_blank" rel="noopener">翻阅预览 · 打印 / PDF</a>
+<a id="takeFile">下载翻页手帐</a> <button id="sendFile" hidden>分享给朋友</button>
+<p>下载的 HTML 可在电脑浏览器翻阅。发到手机，可在预览中点「打印 / PDF」另存为 PDF。</p>
+<small>导出整本内容，仅供阅读。可编辑的原稿保留在当前浏览器。</small></div></dialog>`,
 );
 bookMenu.onclick = () => {
   actions.children[2].disabled = !redoLog.length;
@@ -36,7 +36,7 @@ edition.onclose = () => {
   if (editionURL) setTimeout(URL.revokeObjectURL.bind(URL, editionURL), 60000);
   editionURL = null;
 };
-function readEdition() {
+function readEdition(fitWriting) {
   const all = Array.from(document.querySelectorAll(".folioPage")),
     stage = document.getElementById("stage"),
     counter = document.getElementById("counter");
@@ -50,6 +50,11 @@ function readEdition() {
       ")");
   window.onresize = fit;
   fit();
+  function fitVisible() {
+    for (const text of all[idx].querySelectorAll("[data-fit-size]"))
+      fitWriting(text, Number(text.dataset.fitSize));
+  }
+  document.fonts?.addEventListener("loadingdone", fitVisible);
   function update() {
     counter.textContent = idx ? idx + " / " + (all.length - 1) : "封面";
     document.getElementById("back").disabled = !idx;
@@ -60,6 +65,7 @@ function readEdition() {
     const old = all[idx],
       next = all[(idx += dir)];
     next.hidden = false;
+    fitVisible();
     update();
     if (matchMedia("(prefers-reduced-motion:reduce)").matches || !old.animate) {
       old.hidden = true;
@@ -133,7 +139,8 @@ async function makeEdition() {
     "Allura",
     coverDefaults(active).letter?.font,
   ]);
-  for (const arr of pages) {
+  const spreads = pages.map(arr => arr.slice());
+  for (const arr of spreads) {
     const el = sheet(arr);
     el.classList.add("folioPage");
     el.hidden = true;
@@ -185,7 +192,9 @@ async function makeEdition() {
     });
   }
   let fallback = false;
-  for (const url of images) {
+  const assets = [...images];
+  const loaded = new Map();
+  async function loadImage(url) {
     let data;
     try {
       data = await embed(url);
@@ -194,6 +203,11 @@ async function makeEdition() {
       if (!data) throw error;
       fallback = true;
     }
+    loaded.set(url, data);
+  }
+  for (let j = 0; j < assets.length; j += 3)
+    await Promise.all(assets.slice(j, j + 3).map(loadImage));
+  for (const [url, data] of loaded) {
     for (const node of media) {
       if (node.style.backgroundImage.includes(url))
         node.style.backgroundImage = node.style.backgroundImage.replaceAll(
@@ -216,6 +230,29 @@ async function makeEdition() {
       fallback = true;
     }
   }
+  // Measure the actual spreads, including those that have not been opened yet.
+  const overflow = [];
+  container.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;inset:0";
+  document.body.append(container);
+  try {
+    const sheets = Array.from(container.querySelectorAll(".folioPage.sheet"));
+    sheets.forEach(el => el.hidden = false);
+    void container.offsetHeight;
+    await document.fonts.ready;
+    sheets.forEach((el, i) => {
+      spreads[i].forEach((a, j) => {
+        if (!textItem(a)) return;
+        const text = el.children[j].firstChild;
+        if (a.fitNote) text.dataset.fitSize = point(a);
+        if (!fitWriting(text, a.fitNote && point(a)) && !overflow.includes(i + 1))
+          overflow.push(i + 1);
+      });
+      el.hidden = true;
+    });
+  } finally {
+    container.remove();
+    container.removeAttribute("style");
+  }
   markup = container.outerHTML;
   const html =
     '<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; font-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'">' +
@@ -231,6 +268,9 @@ async function makeEdition() {
  .sheet{box-shadow:0 5px 0 #e5dace,0 8px 0 #bea992,0 23px 48px #37221129}
  #readingTools{position:fixed;display:flex;align-items:center;justify-content:center;gap:8px;bottom:calc(12px + env(safe-area-inset-bottom));width:100%;font:13px system-ui}
  #readingTools button{font:inherit;padding:12px 9px;background:#fffaf4}
+ #readingTools{font:400 16px/1.3 var(--book-type);gap:6px}
+ #readingTools button{white-space:nowrap;border-radius:6px}
+ @media(max-width:360px){#readingTools{font-size:14px;gap:4px}#readingTools button{padding-inline:7px}}
  @page{size:960px 700px;margin:0}
  @media print{html,body{height:auto;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:white}
  #readingTools{display:none}#stage{position:static;transform:none!important;width:100%;height:auto;perspective:none}
@@ -241,14 +281,14 @@ async function makeEdition() {
     markup +
     '<div id="readingTools"><button id="back">上一页</button><span id="counter"></span><button id="forward">下一页</button><button id="printBook">打印 / PDF</button></div><script>(' +
     readEdition.toString() +
-    ")()<\/script></body></html>";
+    ")(" + fitWriting.toString() + ")<\/script></body></html>";
   return {
     file: new File(
       [html],
       active.name.replace(/[/\\:*?"<>|]/g, "_") + ".html",
       { type: "text/html" },
     ),
-    fallback,
+    fallback, overflow, count: spreads.length,
   };
 }
 exportBook.onclick = () => {
@@ -264,7 +304,7 @@ async function prepareEdition() {
   progressNote.textContent = "正在整理封面、照片和字体…";
   if (!edition.open) edition.showModal();
   try {
-    const { file, fallback } = await makeEdition();
+    const { file, fallback, overflow, count } = await makeEdition();
     if (run !== editionRun) return;
     editionURL = URL.createObjectURL(file);
     readFile.href = takeFile.href = editionURL;
@@ -280,9 +320,11 @@ async function prepareEdition() {
     };
     progressNote.textContent =
       "封面和 " +
-      pages.length +
+      count +
       " 组跨页已就绪。" +
+      (overflow.length ? "第 " + overflow.join("、") + " 组跨页有文字没放下，可返回放大文字框或减小字号。" : "") +
       (fallback ? "部分高清素材或字体未加载，已使用预览图或备用字体。" : "");
+    progressNote.classList.toggle("error", !!overflow.length);
     editionChoices.hidden = false;
   } catch (e) {
     if (run !== editionRun) return;

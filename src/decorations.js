@@ -215,17 +215,17 @@ function palette(t) {
 coverUpload.onchange = async () => {
   let f = coverUpload.files[0];
   if (!f) return;
-  let im = new Image();
-  im.src = URL.createObjectURL(f);
-  await im.decode();
-  let c = document.createElement("canvas"),
-    q = Math.min(1, 1100 / Math.max(im.width, im.height));
-  c.width = im.width * q;
-  c.height = im.height * q;
-  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(im.src);
-  setImage(await journalStore.addCanvas(c, 0.9, pics));
   coverUpload.value = "";
+  const current = deco, submit = formactions.lastElementChild;
+  submit.disabled = true;
+  try {
+    const photo = await importPhoto(f, 1100, 0.9);
+    if (editor.open && current === deco) setImage(photo.v);
+  } catch (error) {
+    photoError(error);
+  } finally {
+    submit.disabled = false;
+  }
 };
 mock.onpointerdown = (e) => {
   let el = e.target.closest(".decal");
