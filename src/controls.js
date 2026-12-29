@@ -94,12 +94,30 @@ function placeFrontChip() {
   if (frontChip.hidden) return;
   const r = el.getBoundingClientRect(),
     d = desk.getBoundingClientRect();
-  let x = r.right - d.left - 67,
-    y = r.top - d.top - 43;
-  if (y < 50) y = r.bottom - d.top + 12;
-  if (y > d.height - 80) y = r.top - d.top + 14;
-  frontChip.style.left = Math.min(d.width - 72, Math.max(8, x)) + "px";
-  frontChip.style.top = Math.min(d.height - 75, Math.max(48, y)) + "px";
+  const w = frontChip.offsetWidth, h = frontChip.offsetHeight;
+  const left = r.left - d.left, right = r.right - d.left;
+  const top = r.top - d.top, bottom = r.bottom - d.top;
+  const knob = el.querySelector(".knob")?.getBoundingClientRect();
+  // Prefer the top edge. Short and rotated blocks can leave no room there.
+  const candidates = [
+    [right - w, top - h - 12], [right + 10, top - h - 12],
+    [left, top - h - 12], [left - w - 10, top - h - 12],
+    [right - w, bottom + 12], [left, bottom + 12],
+    [right + 12, top], [left - w - 12, top],
+    [right - w, top - h - 55], [right - w, bottom + 54],
+  ];
+  for (const [preferred, y] of candidates) {
+    const x = Math.min(d.width - w - 6, Math.max(6, preferred));
+    if (y < 48 || y + h > d.height - 54) continue;
+    if (x < right + 8 && x + w > left - 8 && y < bottom + 8 && y + h > top - 8) continue;
+    if (knob && x + d.left < knob.right + 8 && x + d.left + w > knob.left - 8 &&
+        y + d.top < knob.bottom + 8 && y + d.top + h > knob.top - 8) continue;
+    frontChip.style.left = x + "px";
+    frontChip.style.top = y + "px";
+    return;
+  }
+  // Offscreen selection at high zoom. Keep the command in the More menu.
+  frontChip.hidden = true;
 }
 new MutationObserver(placeFrontChip).observe(B, {
   childList: true,

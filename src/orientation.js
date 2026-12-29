@@ -222,7 +222,7 @@ panel = function (n, ...args) {
   L.replaceChildren();
   L.parentNode.scrollTop = 0;
   for (let id of curated)
-    L.append(card360(id, Math.min(193, L.clientWidth - 10), curated));
+    L.append(card360(id, 193, curated));
 };
 const lastFolio360 = folioView;
 folioView = function () {

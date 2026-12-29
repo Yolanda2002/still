@@ -74,8 +74,7 @@ const zhNames = [
   "苹方",
 ];
 let typeGroup = 0;
-const textItem = (a) => a && ["script", "words", "label"].includes(a.k),
-  typeFace = face,
+const typeFace = face,
   typePanel = panel,
   typeSelect = select,
   typeEdit = edit;

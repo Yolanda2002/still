@@ -1,3 +1,4 @@
+const textItem = (a) => a && ["script", "words", "label"].includes(a.k);
 let pics = [],
   tapes = [],
   items = [],
@@ -133,23 +134,45 @@ function render() {
     pos(e, a);
     e.append(f);
     B.append(e);
-    let tap = null;
+    const isText = textItem(a);
+    let previousTap = null, editPoint = null;
+    if (isText) {
+      e.classList.add("textBlock");
+      e.title = "拖动移位 · 双击编辑";
+    }
     e.onpointerdown = (t) => {
-      tap = null;
-      if (f.isContentEditable || !t.isPrimary) return;
+      editPoint = null;
+      if (f.isContentEditable || !t.isPrimary || turning) return;
       t.stopPropagation();
-      select(i);
-      if (t.button === 2) return;
-      drag = { i, e, x: t.clientX, y: t.clientY, X: a.x, Y: a.y };
+      const alreadySelected = sel === i;
+      if (!alreadySelected) previousTap = null;
+      B.querySelector(".writing")?.blur();
+      if (!alreadySelected || !isText) select(i);
+      if (t.button !== 0) return;
+      drag = {
+        i, e, x: t.clientX, y: t.clientY, X: a.x, Y: a.y,
+        started: t.timeStamp, pointerId: t.pointerId,
+        threshold: isText && t.pointerType === "touch" ? 7 : 4,
+      };
       e.setPointerCapture(t.pointerId);
     };
+    e.onpointercancel = () => { previousTap = editPoint = null; };
     e.onpointerup = (t) => {
-      if (drag?.e === e && !drag.go && t.button === 0 && textItem(a))
-        tap = { x: t.clientX, y: t.clientY };
+      if (!isText || drag?.e !== e || t.pointerId !== drag.pointerId) return;
+      const last = previousTap;
+      previousTap = null;
+      if (drag.go || t.button !== 0 || t.timeStamp - drag.started > 480 ||
+          Math.hypot(t.clientX - drag.x, t.clientY - drag.y) >= drag.threshold) return;
+      const point = { x: t.clientX, y: t.clientY, time: t.timeStamp, type: t.pointerType };
+      // Only two completed taps count. A drag never arms the next tap.
+      if (last && last.type === point.type && point.time - last.time <= 430 &&
+          Math.hypot(point.x - last.x, point.y - last.y) <= (point.type === "touch" ? 22 : 8))
+        editPoint = point;
+      else previousTap = point;
     };
     e.onclick = () => {
-      const point = tap;
-      tap = null;
+      const point = editPoint;
+      editPoint = null;
       if (point && sel === i && !f.isContentEditable && !turning)
         edit(i, point);
     };
@@ -235,7 +258,7 @@ window.onpointermove = (t) => {
   let { e, i, x, y, X, Y } = drag,
     a = items[i];
   if (!drag.go) {
-    if (Math.hypot(t.clientX - x, t.clientY - y) < 4) return;
+    if (Math.hypot(t.clientX - x, t.clientY - y) < drag.threshold) return;
     remember();
     drag.go = true;
     B.classList.add("grid");
