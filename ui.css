@@ -1746,9 +1746,12 @@ header #statusText, #trayTools button, #moreTools button {
   min-width: 44px;
   min-height: 42px;
 }
-#trayTools #traySize.inkButton {
-  display: inline-flex;
-  gap: 3px;
+#trayTools #traySize.inkButton { display: none; }
+@media (max-width: 820px), (max-width: 1100px) and (pointer: coarse) {
+  #trayTools #traySize.inkButton {
+    display: inline-flex;
+    gap: 3px;
+  }
 }
 #trayTools #traySize .penMark { width: 14px; height: 14px; }
 #shelf #filters button.on:nth-child(n),
